@@ -5,6 +5,7 @@ require('dotenv').config();
 const { getJwtSecret } = require('./middleware/auth');
 const authRoutes = require('./routes/authRoutes');
 const readingsRoutes = require('./routes/readingsRoutes');
+const reportsRoutes = require('./routes/reportsRoutes');
 
 // Ensure required secrets are configured on startup
 getJwtSecret();
@@ -32,9 +33,10 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Authentication & readings routes
+// Authentication, readings & reports routes
 app.use('/api/auth', authRoutes);
 app.use('/api/readings', readingsRoutes);
+app.use('/api/reports', reportsRoutes);
 
 // Fallback for unknown routes
 app.use((req, res) => {
