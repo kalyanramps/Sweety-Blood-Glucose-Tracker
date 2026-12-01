@@ -5,6 +5,11 @@ CREATE TABLE IF NOT EXISTS users (
   id SERIAL PRIMARY KEY,
   name VARCHAR(100) NOT NULL,
   email VARCHAR(255) UNIQUE NOT NULL,
+  phone VARCHAR(20),
+  date_of_birth DATE,
+  gender VARCHAR(20) CHECK (
+    gender IS NULL OR gender IN ('Male', 'Female', 'Other', 'Prefer not to say')
+  ),
   password_hash TEXT NOT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

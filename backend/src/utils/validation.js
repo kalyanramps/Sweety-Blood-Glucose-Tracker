@@ -1,5 +1,13 @@
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_REGEX = /^[+\d][\d\s()-]{6,19}$/;
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+
+const ALLOWED_GENDERS = [
+  'Male',
+  'Female',
+  'Other',
+  'Prefer not to say',
+];
 
 const ALLOWED_SLOTS = [
   'Morning',
@@ -43,13 +51,19 @@ function parsePositiveId(rawId) {
 function validateRegisterInput(body = {}) {
   const name = typeof body.name === 'string' ? body.name.trim() : '';
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+  const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
+  const dateOfBirth =
+    typeof body.date_of_birth === 'string' ? body.date_of_birth.trim() : '';
+  const gender = typeof body.gender === 'string' ? body.gender.trim() : '';
   const password = typeof body.password === 'string' ? body.password : '';
+  const confirmPassword =
+    typeof body.confirmPassword === 'string' ? body.confirmPassword : '';
 
   if (!name) {
-    return { valid: false, error: 'Name is required' };
+    return { valid: false, error: 'Full name is required' };
   }
   if (name.length > 100) {
-    return { valid: false, error: 'Name must be 100 characters or fewer' };
+    return { valid: false, error: 'Full name must be 100 characters or fewer' };
   }
 
   if (!email || !EMAIL_REGEX.test(email)) {
@@ -57,6 +71,40 @@ function validateRegisterInput(body = {}) {
   }
   if (email.length > 255) {
     return { valid: false, error: 'Email must be 255 characters or fewer' };
+  }
+
+  const phoneDigits = phone.replace(/\D/g, '');
+  if (
+    !phone ||
+    !PHONE_REGEX.test(phone) ||
+    phoneDigits.length < 10 ||
+    phoneDigits.length > 15 ||
+    phone.length > 20
+  ) {
+    return {
+      valid: false,
+      error: 'Please enter a valid phone number (10 to 15 digits)',
+    };
+  }
+
+  if (!isValidCalendarDate(dateOfBirth)) {
+    return {
+      valid: false,
+      error: 'Please enter a valid date of birth (YYYY-MM-DD)',
+    };
+  }
+  if (dateOfBirth >= getTodayDateString() || dateOfBirth < '1900-01-01') {
+    return {
+      valid: false,
+      error: 'Date of birth must be in the past (from 1900 onward)',
+    };
+  }
+
+  if (!ALLOWED_GENDERS.includes(gender)) {
+    return {
+      valid: false,
+      error: `Gender must be one of: ${ALLOWED_GENDERS.join(', ')}`,
+    };
   }
 
   if (!password || password.trim().length === 0) {
@@ -69,9 +117,23 @@ function validateRegisterInput(body = {}) {
     return { valid: false, error: 'Password must be 128 characters or fewer' };
   }
 
+  if (!confirmPassword) {
+    return { valid: false, error: 'Please confirm your password' };
+  }
+  if (password !== confirmPassword) {
+    return { valid: false, error: 'Passwords do not match' };
+  }
+
   return {
     valid: true,
-    data: { name, email, password },
+    data: {
+      name,
+      email,
+      phone,
+      date_of_birth: dateOfBirth,
+      gender,
+      password,
+    },
   };
 }
 
@@ -148,6 +210,7 @@ function validateReadingInput(body = {}) {
 }
 
 module.exports = {
+  ALLOWED_GENDERS,
   ALLOWED_SLOTS,
   getTodayDateString,
   isValidCalendarDate,

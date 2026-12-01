@@ -1,7 +1,7 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const db = require('../config/db');
-const { getJwtSecret } = require('../middleware/auth');
+const { getJwtSecret, USER_PUBLIC_COLUMNS } = require('../middleware/auth');
 const {
   validateRegisterInput,
   validateLoginInput,
@@ -22,7 +22,8 @@ async function register(req, res, next) {
       return res.status(400).json({ error: validation.error });
     }
 
-    const { name, email, password } = validation.data;
+    const { name, email, phone, date_of_birth, gender, password } =
+      validation.data;
 
     // Check if an account already exists with this email
     const existing = await db.query('SELECT id FROM users WHERE email = $1', [
@@ -37,10 +38,10 @@ async function register(req, res, next) {
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
 
     const result = await db.query(
-      `INSERT INTO users (name, email, password_hash)
-       VALUES ($1, $2, $3)
-       RETURNING id, name, email, created_at`,
-      [name, email, passwordHash]
+      `INSERT INTO users (name, email, phone, date_of_birth, gender, password_hash)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING ${USER_PUBLIC_COLUMNS}`,
+      [name, email, phone, date_of_birth, gender, passwordHash]
     );
 
     const user = result.rows[0];
@@ -68,7 +69,7 @@ async function login(req, res, next) {
     const { email, password } = validation.data;
 
     const result = await db.query(
-      `SELECT id, name, email, password_hash, created_at
+      `SELECT ${USER_PUBLIC_COLUMNS}, password_hash
        FROM users
        WHERE email = $1`,
       [email]
@@ -92,6 +93,9 @@ async function login(req, res, next) {
       id: userRow.id,
       name: userRow.name,
       email: userRow.email,
+      phone: userRow.phone,
+      date_of_birth: userRow.date_of_birth,
+      gender: userRow.gender,
       created_at: userRow.created_at,
     };
 

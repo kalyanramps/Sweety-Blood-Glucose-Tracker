@@ -1,49 +1,32 @@
-import { useEffect, useState } from 'react';
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import Navbar from './components/Navbar';
+import ProtectedRoute from './components/ProtectedRoute';
+import { AuthProvider } from './context/AuthContext';
+import DashboardPage from './pages/DashboardPage';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import ReportsPage from './pages/ReportsPage';
 
 export default function App() {
-  const [health, setHealth] = useState({ status: 'loading', text: 'Checking backend...' });
-
-  useEffect(() => {
-    let ignore = false;
-
-    async function checkBackend() {
-      try {
-        const response = await fetch(`${API_URL}/api/health`);
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-        const data = await response.json();
-        if (!ignore) {
-          setHealth({
-            status: 'ok',
-            text: `Backend connected (${data.service} — ${data.status})`,
-          });
-        }
-      } catch (err) {
-        if (!ignore) {
-          setHealth({
-            status: 'error',
-            text: `Backend not reachable at ${API_URL} (${err.message})`,
-          });
-        }
-      }
-    }
-
-    checkBackend();
-    return () => {
-      ignore = true;
-    };
-  }, []);
-
   return (
-    <main className="container">
-      <section className="card">
-        <h1>Sweety – Blood Glucose Tracker</h1>
-        <p>Phase 1 setup is complete. Authentication and glucose tracking will be added next.</p>
-        <div className={`status ${health.status}`}>{health.text}</div>
-      </section>
-    </main>
+    <BrowserRouter>
+      <AuthProvider>
+        <div className="app-shell">
+          <Navbar />
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+
+            <Route element={<ProtectedRoute />}>
+              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/reports" element={<ReportsPage />} />
+            </Route>
+
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          </Routes>
+        </div>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }

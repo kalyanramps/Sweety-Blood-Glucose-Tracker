@@ -1,6 +1,16 @@
 const jwt = require('jsonwebtoken');
 const db = require('../config/db');
 
+const USER_PUBLIC_COLUMNS = `
+  id,
+  name,
+  email,
+  phone,
+  TO_CHAR(date_of_birth, 'YYYY-MM-DD') AS date_of_birth,
+  gender,
+  created_at
+`;
+
 function getJwtSecret() {
   if (!process.env.JWT_SECRET) {
     throw new Error(
@@ -35,7 +45,7 @@ async function requireAuth(req, res, next) {
     }
 
     const result = await db.query(
-      'SELECT id, name, email, created_at FROM users WHERE id = $1',
+      `SELECT ${USER_PUBLIC_COLUMNS} FROM users WHERE id = $1`,
       [decoded.userId]
     );
 
@@ -51,6 +61,7 @@ async function requireAuth(req, res, next) {
 }
 
 module.exports = {
+  USER_PUBLIC_COLUMNS,
   getJwtSecret,
   requireAuth,
 };
