@@ -121,30 +121,30 @@ The frontend provides pagination controls for navigating reading history.
 The application follows a frontend-backend-database architecture.
 
 ```text
-             USER
-               |
-               v
-        REACT FRONTEND
-          (React + Vite)
-               |
-          REST API
-       JWT Authentication
-               |
-               v
-        NODE.JS BACKEND
-           (Express)
-               |
-      ---------------------
-      |         |         |
-      v         v         v
-    AUTH     READINGS   REPORTS
-    ROUTES    ROUTES     ROUTES
-      |         |         |
-      ---------------------
-               |
-               v
-          POSTGRESQL
-           DATABASE
+                 USER
+                   |
+                   v
+            REACT FRONTEND
+              (React + Vite)
+                   |
+              REST API
+          JWT Authentication
+                   |
+                   v
+            NODE.JS BACKEND
+               (Express)
+                   |
+        -----------------------
+        |          |          |
+        v          v          v
+      AUTH     READINGS    REPORTS
+      ROUTES    ROUTES      ROUTES
+        |          |          |
+        -----------------------
+                   |
+                   v
+              POSTGRESQL
+                DATABASE
 ```
 
 **Frontend:** Handles the user interface, navigation, forms, client-side validation, and report visualization.
@@ -158,8 +158,6 @@ The application follows a frontend-backend-database architecture.
 **Data Isolation:** Backend authorization ensures users can access only their own reading records.
 
 ## 5. Project Folder Structure
-
-The following shows the main project organization. Refer to the repository for the complete file list.
 
 ```text
 sweety-glucose-tracker/
@@ -201,11 +199,24 @@ sweety-glucose-tracker/
 │   ├── package.json
 │   └── package-lock.json
 │
+├── screenshots/
+│   ├── register.png
+│   ├── login.png
+│   ├── dashboard.png
+│   ├── add-reading.png
+│   ├── reading-history.png
+│   ├── daily-report.png
+│   ├── monthly-report.png
+│   ├── previous-month-report.png
+│   └── profile.png
+│
 ├── docker-compose.yml
 ├── .dockerignore
 ├── .gitignore
 └── README.md
 ```
+
+Refer to the repository for the complete file list.
 
 ## 6. Prerequisites
 
@@ -240,6 +251,7 @@ docker compose version
 
 ```bash
 git clone https://github.com/kalyanramps/Sweety-Blood-Glucose-Tracker.git
+
 cd Sweety-Blood-Glucose-Tracker
 ```
 
@@ -274,9 +286,25 @@ Copy-Item backend/.env.example backend/.env
 Copy-Item frontend/.env.example frontend/.env
 ```
 
-Update the local environment variables according to the supplied examples.
+Update the environment variables according to the supplied examples and your local configuration.
 
-The backend requires a valid PostgreSQL connection string and a strong JWT secret.
+Example backend configuration:
+
+```env
+PORT=5000
+DATABASE_URL=postgresql://postgres:your_password@localhost:5432/sweety_db
+JWT_SECRET=replace_with_a_secure_secret
+JWT_EXPIRES_IN=7d
+CLIENT_URL=http://localhost:5173
+```
+
+Example frontend configuration:
+
+```env
+VITE_API_URL=http://localhost:5000
+```
+
+Use the actual variable names required by the application.
 
 **Security:**
 - Never commit actual `.env` files.
@@ -292,7 +320,7 @@ npm run db:test
 npm start
 ```
 
-The backend runs at:
+Backend URL:
 
 `http://localhost:5000`
 
@@ -310,11 +338,23 @@ npm install
 npm run dev
 ```
 
-The frontend runs at:
+Frontend URL:
 
 `http://localhost:5173`
 
 Open the URL in your browser to use Sweety.
+
+#### Step 7: Insert Demonstration Data
+
+After initializing the database schema, execute the seed script:
+
+```bash
+psql -U postgres -d sweety_db -f backend/db/seed.sql
+```
+
+The seed script should contain synthetic demonstration data, including a demo user and sample glucose readings.
+
+Use the demo credentials defined by the seed script. Demo passwords must be stored as bcrypt hashes, never as plaintext.
 
 ### Option B: Run with Docker Compose
 
@@ -349,13 +389,13 @@ Stop the services:
 docker compose down
 ```
 
-**Database persistence:** Docker Compose uses a named PostgreSQL volume. Running `docker compose down` preserves the database data. Avoid `docker compose down -v` unless you intentionally want to delete the database volume and its contents.
+**Database persistence:** Docker Compose uses a named PostgreSQL volume. Running `docker compose down` preserves database data. Avoid `docker compose down -v` unless you intentionally want to delete the database volume and its contents.
 
 The default Compose credentials are for local development only. Use strong credentials and a secure JWT secret before deploying the application.
 
 ## 8. Environment Variables
 
-Example backend configuration:
+### Backend `.env.example`
 
 ```env
 PORT=5000
@@ -365,13 +405,15 @@ JWT_EXPIRES_IN=7d
 CLIENT_URL=http://localhost:5173
 ```
 
-Example frontend configuration, if using Vite environment variables:
+### Frontend `.env.example`
 
 ```env
 VITE_API_URL=http://localhost:5000
 ```
 
-Use the actual variable names required by the application. For Docker Compose, the database connection uses the Compose database service hostname.
+These files should document every environment variable required by the application.
+
+Actual credentials must be configured in local `.env` files and excluded from version control.
 
 ## 9. REST API Documentation
 
@@ -404,7 +446,9 @@ Optional query parameters:
 
 ```text
 GET /api/readings?date=YYYY-MM-DD
+
 GET /api/readings?page=1&limit=20
+
 GET /api/readings?date=YYYY-MM-DD&page=1&limit=20
 ```
 
@@ -439,6 +483,7 @@ PostgreSQL provides persistent storage for the application.
 **users**
 
 Stores registered user information, including:
+
 - User ID.
 - Full name.
 - Email address.
@@ -451,6 +496,7 @@ Stores registered user information, including:
 **glucose_readings**
 
 Stores glucose readings, including:
+
 - Reading ID.
 - User ID.
 - Reading date.
@@ -461,6 +507,7 @@ Stores glucose readings, including:
 ### Database Integrity
 
 The schema uses database constraints and relationships to support:
+
 - Unique email addresses.
 - Foreign key relationship between users and readings.
 - Valid glucose values.
@@ -471,17 +518,23 @@ User deletion behavior follows the foreign-key configuration in the schema.
 
 ### Database Seed Data
 
-The repository should include a database seed script at:
+The repository includes a database seed script at:
 
 `backend/db/seed.sql`
 
-For a local database, execute it after initializing the schema:
+The seed script is intended to provide:
+
+- A synthetic demo user.
+- Sample glucose readings across different dates and reading slots.
+- Properly hashed demo credentials.
+
+Execute it after initializing the database schema:
 
 ```bash
 psql -U postgres -d sweety_db -f backend/db/seed.sql
 ```
 
-Use only synthetic demonstration records. Never include personal health information or plaintext passwords in seed data. If demo users are included, store passwords as properly generated bcrypt hashes.
+Use only synthetic demonstration records. Never include personal health information or plaintext passwords in seed data.
 
 ## 11. Authentication and Data Security
 
@@ -495,7 +548,7 @@ Security measures include:
 - Database constraints for data integrity.
 - Environment variables for sensitive configuration.
 
-**User Data Isolation:** Reading operations are scoped to the authenticated user. Users cannot access another user's records through the normal authenticated API operations.
+**User Data Isolation:** Reading operations are scoped to the authenticated user. Users cannot access another user's readings through the normal authenticated API operations.
 
 ## 12. Reports and Calculation Logic
 
@@ -574,6 +627,7 @@ Invoke-RestMethod http://localhost:5000/api/health
 ### Manual Testing Checklist
 
 **Authentication**
+
 - [ ] Register a new user.
 - [ ] Log in with valid credentials.
 - [ ] Reject incorrect login credentials.
@@ -583,6 +637,7 @@ Invoke-RestMethod http://localhost:5000/api/health
 - [ ] Verify protected routes.
 
 **Reading Management**
+
 - [ ] Add a glucose reading.
 - [ ] View saved readings.
 - [ ] Edit an existing reading.
@@ -598,6 +653,7 @@ Invoke-RestMethod http://localhost:5000/api/health
 - [ ] Verify time-based slot availability.
 
 **Reports**
+
 - [ ] Verify the Daily Report.
 - [ ] Verify the Month-to-Date Report.
 - [ ] Verify the Previous-Month Report.
@@ -608,12 +664,14 @@ Invoke-RestMethod http://localhost:5000/api/health
 - [ ] Verify empty states.
 
 **Security and Persistence**
+
 - [ ] Verify user-specific reading access.
 - [ ] Verify that one user cannot access another user's readings.
 - [ ] Verify data persistence after refreshing.
 - [ ] Verify data persistence after logout and login.
 
 **Build and Deployment**
+
 - [ ] Verify backend database connectivity.
 - [ ] Verify frontend automated tests.
 - [ ] Verify frontend production build.
@@ -624,43 +682,93 @@ Only mark manual checks as complete after testing them.
 
 ## 14. Application Screenshots
 
-Screenshots of the running application can be added to a `screenshots/` directory.
+The following screenshots demonstrate the application's user interface and core functionality.
 
-Recommended screenshots:
+Add actual screenshots to the repository under the `screenshots/` directory.
 
-1. Registration Page.
-2. Login Page.
-3. Dashboard.
-4. Add Glucose Reading Form.
-5. Reading History.
-6. Daily Report.
-7. Month-to-Date Report and Trend Chart.
-8. Previous-Month Report.
-9. User Profile.
+### Registration Page
 
-Example directory:
+![Registration Page](screenshots/register.png)
 
-```text
-screenshots/
-├── register.png
-├── login.png
-├── dashboard.png
-├── add-reading.png
-├── reading-history.png
-├── daily-report.png
-├── monthly-report.png
-└── profile.png
-```
+### Login Page
 
-Embed actual screenshots in this section once they have been added to the repository.
+![Login Page](screenshots/login.png)
 
-Example:
+### Dashboard
 
-```markdown
-![Sweety Dashboard](screenshots/dashboard.png)
-```
+![Dashboard](screenshots/dashboard.png)
 
-## 15. Future Enhancements
+### Add Glucose Reading
+
+![Add Glucose Reading](screenshots/add-reading.png)
+
+### Reading History
+
+![Reading History](screenshots/reading-history.png)
+
+### Daily Report
+
+![Daily Report](screenshots/daily-report.png)
+
+### Month-to-Date Report and Trend Chart
+
+![Monthly Report](screenshots/monthly-report.png)
+
+### Previous-Month Report
+
+![Previous Month Report](screenshots/previous-month-report.png)
+
+### User Profile
+
+![User Profile](screenshots/profile.png)
+
+## 15. Application Demo
+
+A short screen recording (approximately 2–3 minutes) can demonstrate the application's primary workflows.
+
+Suggested demonstration sequence:
+
+1. Register or log in to the application.
+2. Navigate through the dashboard.
+3. Add a glucose reading.
+4. View, edit, and delete a reading.
+5. Demonstrate date filtering and pagination.
+6. View the Daily Report.
+7. View the Month-to-Date Report and trend chart.
+8. View the Previous-Month Report.
+9. Open the user profile.
+10. Demonstrate logout.
+
+**Demo recording:** Add your actual video link here once uploaded.
+
+## 16. Notes
+
+### Assumptions
+
+- Each user can record a maximum of four glucose readings per day, one for each configured reading slot.
+- Reading slots become available according to their configured unlock times.
+- Historical dates allow all four reading slots.
+- Glucose readings are restricted to whole-number values between 40 and 600 mg/dL.
+- Future-dated readings are not permitted.
+- All reading operations are restricted to the authenticated user.
+- Reports calculate statistics using the readings available within the selected reporting period.
+- Demonstration users and readings use synthetic data.
+
+### Future Improvements
+
+With additional development time, the following improvements could be implemented:
+
+- Comprehensive backend unit and integration tests.
+- End-to-end testing for complete user workflows.
+- Exportable PDF and CSV reports.
+- Cloud deployment with production-grade configuration.
+- Enhanced accessibility and keyboard navigation.
+- Additional reporting filters and visualizations.
+- Notification and reminder functionality.
+
+These are potential enhancements and are not represented as currently implemented features.
+
+## 17. Future Enhancements
 
 Potential improvements for future versions include:
 
@@ -673,7 +781,7 @@ Potential improvements for future versions include:
 
 These are possible future enhancements and are not represented as implemented features.
 
-## 16. Project Information
+## 18. Project Information
 
 | Detail | Information |
 |---|---|
@@ -686,11 +794,12 @@ These are possible future enhancements and are not represented as implemented fe
 | Containerization | Docker Compose |
 | Purpose | Secure glucose reading management and reporting |
 
-## 17. Author and Repository
+## 19. Author and Repository
 
 **Project:** Sweety – Blood Glucose Tracker
 
 **GitHub Repository:**
+
 https://github.com/kalyanramps/Sweety-Blood-Glucose-Tracker
 
 **Assignment:** Kenpath – Junior Full Stack Developer, JavaScript & AI
