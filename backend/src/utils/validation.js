@@ -61,31 +61,21 @@ function parsePositiveId(rawId) {
 }
 
 /**
- * Validates registration input and returns { valid, error, data }.
+ * Shared profile fields validator (name, phone, date_of_birth, gender).
+ * Used by both registration and profile update.
  */
-function validateRegisterInput(body = {}) {
+function validateProfileFields(body = {}) {
   const name = typeof body.name === 'string' ? body.name.trim() : '';
-  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
   const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
   const dateOfBirth =
     typeof body.date_of_birth === 'string' ? body.date_of_birth.trim() : '';
   const gender = typeof body.gender === 'string' ? body.gender.trim() : '';
-  const password = typeof body.password === 'string' ? body.password : '';
-  const confirmPassword =
-    typeof body.confirmPassword === 'string' ? body.confirmPassword : '';
 
   if (!name) {
     return { valid: false, error: 'Full name is required' };
   }
   if (name.length > 100) {
     return { valid: false, error: 'Full name must be 100 characters or fewer' };
-  }
-
-  if (!email || !EMAIL_REGEX.test(email)) {
-    return { valid: false, error: 'A valid email address is required' };
-  }
-  if (email.length > 255) {
-    return { valid: false, error: 'Email must be 255 characters or fewer' };
   }
 
   const phoneDigits = phone.replace(/\D/g, '');
@@ -122,6 +112,38 @@ function validateRegisterInput(body = {}) {
     };
   }
 
+  return {
+    valid: true,
+    data: {
+      name,
+      phone,
+      date_of_birth: dateOfBirth,
+      gender,
+    },
+  };
+}
+
+/**
+ * Validates registration input and returns { valid, error, data }.
+ */
+function validateRegisterInput(body = {}) {
+  const profileValidation = validateProfileFields(body);
+  if (!profileValidation.valid) {
+    return profileValidation;
+  }
+
+  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+  const password = typeof body.password === 'string' ? body.password : '';
+  const confirmPassword =
+    typeof body.confirmPassword === 'string' ? body.confirmPassword : '';
+
+  if (!email || !EMAIL_REGEX.test(email)) {
+    return { valid: false, error: 'A valid email address is required' };
+  }
+  if (email.length > 255) {
+    return { valid: false, error: 'Email must be 255 characters or fewer' };
+  }
+
   if (!password || password.trim().length === 0) {
     return { valid: false, error: 'Password is required' };
   }
@@ -142,11 +164,8 @@ function validateRegisterInput(body = {}) {
   return {
     valid: true,
     data: {
-      name,
+      ...profileValidation.data,
       email,
-      phone,
-      date_of_birth: dateOfBirth,
-      gender,
       password,
     },
   };
@@ -239,6 +258,7 @@ module.exports = {
   getTodayDateString,
   isValidCalendarDate,
   parsePositiveId,
+  validateProfileFields,
   validateRegisterInput,
   validateLoginInput,
   validateReadingInput,

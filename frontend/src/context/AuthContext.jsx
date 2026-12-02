@@ -6,6 +6,7 @@ import {
   loginUser,
   registerUser,
   setStoredToken,
+  updateProfile as updateProfileApi,
 } from '../api/client';
 
 const AuthContext = createContext(null);
@@ -61,13 +62,21 @@ export function AuthProvider({ children }) {
     return data.user;
   }
 
+  async function updateProfile(details) {
+    const data = await updateProfileApi(details);
+    setUser(data.user);
+    return data.user;
+  }
+
   function logout() {
     clearStoredToken();
     setUser(null);
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider
+      value={{ user, loading, login, register, updateProfile, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );

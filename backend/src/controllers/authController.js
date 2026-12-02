@@ -3,6 +3,7 @@ const jwt = require('jsonwebtoken');
 const db = require('../config/db');
 const { getJwtSecret, USER_PUBLIC_COLUMNS } = require('../middleware/auth');
 const {
+  validateProfileFields,
   validateRegisterInput,
   validateLoginInput,
 } = require('../utils/validation');
@@ -111,8 +112,39 @@ function getMe(req, res) {
   return res.json({ user: req.user });
 }
 
+async function updateMe(req, res, next) {
+  try {
+    const validation = validateProfileFields(req.body);
+    if (!validation.valid) {
+      return res.status(400).json({ error: validation.error });
+    }
+
+    const { name, phone, date_of_birth, gender } = validation.data;
+
+    const result = await db.query(
+      `UPDATE users
+       SET name = $1,
+           phone = $2,
+           date_of_birth = $3,
+           gender = $4
+       WHERE id = $5
+       RETURNING ${USER_PUBLIC_COLUMNS}`,
+      [name, phone, date_of_birth, gender, req.user.id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'User account not found' });
+    }
+
+    return res.json({ user: result.rows[0] });
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   register,
   login,
   getMe,
+  updateMe,
 };

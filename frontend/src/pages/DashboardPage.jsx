@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   createReading,
   deleteReading,
@@ -84,11 +85,18 @@ export default function DashboardPage() {
   return (
     <main className="page-container stack">
       <section className="card">
-        <h1>Readings Dashboard</h1>
-        <p className="muted-text">
-          Welcome, <strong>{user?.name}</strong>. Log and manage your daily
-          blood glucose readings.
-        </p>
+        <div className="section-header">
+          <div>
+            <h1>Readings Dashboard</h1>
+            <p className="muted-text-tight">
+              Welcome, <strong>{user?.name}</strong>. Log and manage your daily
+              blood glucose readings.
+            </p>
+          </div>
+          <Link to="/profile" className="btn btn-secondary btn-sm">
+            Edit Profile
+          </Link>
+        </div>
 
         <div className="profile-grid">
           <div className="profile-item">

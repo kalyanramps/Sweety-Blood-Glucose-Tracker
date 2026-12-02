@@ -14,7 +14,7 @@ export default function Navbar() {
     <header className="navbar">
       <div className="navbar-inner">
         <Link to={user ? '/dashboard' : '/login'} className="brand">
-          Sweety
+          SWEETY
         </Link>
 
         <nav className="nav-links">
@@ -35,6 +35,14 @@ export default function Navbar() {
                 }
               >
                 Reports
+              </NavLink>
+              <NavLink
+                to="/profile"
+                className={({ isActive }) =>
+                  isActive ? 'nav-link active' : 'nav-link'
+                }
+              >
+                Profile
               </NavLink>
               <span className="nav-user">Hi, {user.name}</span>
               <button

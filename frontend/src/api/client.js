@@ -75,6 +75,13 @@ export function fetchCurrentUser() {
   return apiRequest('/api/auth/me');
 }
 
+export function updateProfile({ name, phone, date_of_birth, gender }) {
+  return apiRequest('/api/auth/me', {
+    method: 'PUT',
+    body: JSON.stringify({ name, phone, date_of_birth, gender }),
+  });
+}
+
 export function fetchReadings(date = '') {
   const query = date ? `?date=${encodeURIComponent(date)}` : '';
   return apiRequest(`/api/readings${query}`);
@@ -98,4 +105,17 @@ export function deleteReading(id) {
   return apiRequest(`/api/readings/${id}`, {
     method: 'DELETE',
   });
+}
+
+export function fetchDailyReport(date = '') {
+  const query = date ? `?date=${encodeURIComponent(date)}` : '';
+  return apiRequest(`/api/reports/daily${query}`);
+}
+
+export function fetchMonthToDateReport() {
+  return apiRequest('/api/reports/month-to-date');
+}
+
+export function fetchPreviousMonthReport() {
+  return apiRequest('/api/reports/previous-month');
 }
