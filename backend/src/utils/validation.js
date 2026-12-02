@@ -16,6 +16,21 @@ const ALLOWED_SLOTS = [
   'After dinner',
 ];
 
+const SLOT_UNLOCK_HOURS = {
+  Morning: 0,
+  'After breakfast': 8,
+  'After lunch': 12,
+  'After dinner': 19,
+};
+
+function getAvailableSlotsForDate(dateStr, now = new Date()) {
+  if (dateStr < getTodayDateString()) {
+    return ALLOWED_SLOTS;
+  }
+  const currentHour = now.getHours();
+  return ALLOWED_SLOTS.filter((slot) => currentHour >= SLOT_UNLOCK_HOURS[slot]);
+}
+
 function getTodayDateString() {
   const now = new Date();
   const year = now.getFullYear();
@@ -185,6 +200,14 @@ function validateReadingInput(body = {}) {
     };
   }
 
+  const availableSlots = getAvailableSlotsForDate(readingDate);
+  if (!availableSlots.includes(timeSlot)) {
+    return {
+      valid: false,
+      error: `${timeSlot} slot is not available yet for today`,
+    };
+  }
+
   let value = null;
   if (typeof rawValue === 'number' && Number.isInteger(rawValue)) {
     value = rawValue;
@@ -212,6 +235,7 @@ function validateReadingInput(body = {}) {
 module.exports = {
   ALLOWED_GENDERS,
   ALLOWED_SLOTS,
+  getAvailableSlotsForDate,
   getTodayDateString,
   isValidCalendarDate,
   parsePositiveId,

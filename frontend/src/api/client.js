@@ -74,3 +74,28 @@ export function loginUser({ email, password }) {
 export function fetchCurrentUser() {
   return apiRequest('/api/auth/me');
 }
+
+export function fetchReadings(date = '') {
+  const query = date ? `?date=${encodeURIComponent(date)}` : '';
+  return apiRequest(`/api/readings${query}`);
+}
+
+export function createReading({ reading_date, time_slot, value }) {
+  return apiRequest('/api/readings', {
+    method: 'POST',
+    body: JSON.stringify({ reading_date, time_slot, value }),
+  });
+}
+
+export function updateReading(id, { reading_date, time_slot, value }) {
+  return apiRequest(`/api/readings/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify({ reading_date, time_slot, value }),
+  });
+}
+
+export function deleteReading(id) {
+  return apiRequest(`/api/readings/${id}`, {
+    method: 'DELETE',
+  });
+}

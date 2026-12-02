@@ -1,15 +1,93 @@
+import { useCallback, useEffect, useState } from 'react';
+import {
+  createReading,
+  deleteReading,
+  fetchReadings,
+  updateReading,
+} from '../api/client';
+import ReadingForm from '../components/ReadingForm';
+import ReadingList from '../components/ReadingList';
 import { useAuth } from '../context/AuthContext';
 
 export default function DashboardPage() {
   const { user } = useAuth();
 
+  const [readings, setReadings] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [listError, setListError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
+  const [filterDate, setFilterDate] = useState('');
+  const [editingReading, setEditingReading] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
+
+  const loadReadings = useCallback(async (dateFilter) => {
+    try {
+      setLoading(true);
+      setListError('');
+      const data = await fetchReadings(dateFilter);
+      setReadings(data.readings || []);
+    } catch (err) {
+      setListError(err.message || 'Failed to load readings.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadReadings(filterDate);
+  }, [filterDate, loadReadings]);
+
+  async function handleSaveReading(payload) {
+    setSuccessMessage('');
+
+    if (editingReading) {
+      await updateReading(editingReading.id, payload);
+      setEditingReading(null);
+      setSuccessMessage('Reading updated successfully.');
+    } else {
+      await createReading(payload);
+      setSuccessMessage('Reading added successfully.');
+    }
+
+    await loadReadings(filterDate);
+  }
+
+  function handleEditClick(reading) {
+    setSuccessMessage('');
+    setEditingReading(reading);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function handleDeleteReading(reading) {
+    const confirmed = window.confirm(
+      `Delete ${reading.time_slot} reading (${reading.value} mg/dL) on ${reading.reading_date}?`
+    );
+    if (!confirmed) return;
+
+    try {
+      setDeletingId(reading.id);
+      setListError('');
+      setSuccessMessage('');
+      await deleteReading(reading.id);
+      if (editingReading?.id === reading.id) {
+        setEditingReading(null);
+      }
+      setSuccessMessage('Reading deleted.');
+      await loadReadings(filterDate);
+    } catch (err) {
+      setListError(err.message || 'Failed to delete reading.');
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   return (
-    <main className="page-container">
+    <main className="page-container stack">
       <section className="card">
         <h1>Readings Dashboard</h1>
         <p className="muted-text">
-          Welcome, <strong>{user?.name}</strong>. Readings management will be
-          added in Phase 6.
+          Welcome, <strong>{user?.name}</strong>. Log and manage your daily
+          blood glucose readings.
         </p>
 
         <div className="profile-grid">
@@ -31,6 +109,27 @@ export default function DashboardPage() {
           </div>
         </div>
       </section>
+
+      {successMessage && (
+        <div className="alert alert-success">{successMessage}</div>
+      )}
+
+      <ReadingForm
+        editingReading={editingReading}
+        onSubmit={handleSaveReading}
+        onCancelEdit={() => setEditingReading(null)}
+      />
+
+      <ReadingList
+        readings={readings}
+        loading={loading}
+        error={listError}
+        filterDate={filterDate}
+        onFilterDateChange={setFilterDate}
+        onEdit={handleEditClick}
+        onDelete={handleDeleteReading}
+        deletingId={deletingId}
+      />
     </main>
   );
 }
