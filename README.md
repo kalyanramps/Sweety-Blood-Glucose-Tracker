@@ -1,242 +1,165 @@
-<!-- # Sweety – Blood Glucose Tracker
-
-A full-stack web application for logging daily blood glucose readings and reviewing Daily, Month-to-Date, and Previous-Month summary reports.
-
-## Features
-- **Authentication:** User registration (Full Name, Email, Phone, Date of Birth, Gender, Password & Confirm Password) and login using `bcrypt` password hashing and JWT authentication.
-- **User Isolation:** Authenticated users can only view, create, edit, and delete their own readings.
-- **Readings Management:**
-  - Allowed slots: `Morning`, `After breakfast`, `After lunch`, `After dinner`.
-  - For today's date, available slots unlock by time of day (`Morning`: 12 AM+, `After breakfast`: 8 AM+, `After lunch`: 12 PM+, `After dinner`: 7 PM+). Past dates allow all 4 slots.
-  - Whole-number values between `40` and `600` mg/dL.
-  - Maximum 4 readings per day and at most 1 reading per slot per date per user.
-  - No future dates allowed.
-- **Reports:** Daily (with date picker), Month-to-Date, and Previous-Month summaries showing **Highest**, **Lowest**, **Average** (rounded to 1 decimal), and **Count**, plus clear empty states.
-
-## Tech Stack
-- **Frontend:** React, Vite, React Router, plain CSS
-- **Backend:** Node.js, Express
-- **Database:** PostgreSQL (`pg`)
-- **Security:** `bcrypt` + `jsonwebtoken`
-
-## Folder Structure
-```text
-sweety-glucose-tracker/
-├── backend/
-│   ├── db/
-│   │   ├── schema.sql
-│   │   └── migrations/001_add_user_profile_fields.sql
-│   └── src/
-│       ├── config/        # PostgreSQL pool & connection test
-│       ├── controllers/   # Auth, readings, and reports handlers
-│       ├── middleware/    # JWT authentication middleware
-│       ├── routes/        # Express route definitions
-│       └── utils/         # Input validation & shared SQL helpers
-└── frontend/
-    └── src/
-        ├── api/           # Fetch wrapper with JWT attachment
-        ├── components/    # Navbar, ProtectedRoute, ReadingForm, ReadingList
-        ├── context/       # AuthContext
-        ├── pages/         # Login, Register, Dashboard, Reports
-        └── utils/         # Slot rules, date formatting, form validation
-```
-
-## Setup & Running Locally
-
-### 1. Prerequisites
-- Node.js (v18+ recommended)
-- PostgreSQL running locally
-
-### 2. Database Setup
-Create the database in `psql` (or pgAdmin):
-```sql
-CREATE DATABASE sweety_db;
-```
-
-Run the schema (and migration if upgrading an earlier database):
-```bash
-psql -U postgres -d sweety_db -f backend/db/schema.sql
-```
-
-### 3. Environment Variables
-Create local `.env` files from the examples:
-```bash
-cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env
-```
-Update `backend/.env` with your PostgreSQL `DATABASE_URL` and a strong random `JWT_SECRET`.
-
-### 4. Backend
-```bash
-cd backend
-npm install
-npm run db:test
-npm start
-```
-API runs at `http://localhost:5000` (health check: `GET /api/health`).
-
-### 5. Frontend
-```bash
-cd frontend
-npm install
-npm run dev
-```
-App runs at `http://localhost:5173`.
-
-## API Endpoints
-- `GET /api/health` — Health check
-- `POST /api/auth/register` — Register user
-- `POST /api/auth/login` — Log in user
-- `GET /api/auth/me` — Current user *(JWT required)*
-- `GET /api/readings` — List user readings (optional `?date=YYYY-MM-DD`) *(JWT required)*
-- `POST /api/readings` — Add reading *(JWT required)*
-- `PUT /api/readings/:id` — Edit reading *(JWT required)*
-- `DELETE /api/readings/:id` — Delete reading *(JWT required)*
-- `GET /api/reports/daily?date=YYYY-MM-DD` — Daily summary *(JWT required)*
-- `GET /api/reports/month-to-date` — Month-to-date summary *(JWT required)*
-- `GET /api/reports/previous-month` — Previous-month summary *(JWT required)* -->
-
-
-
 # 🩸 Sweety – Blood Glucose Tracker
 
-A full-stack web application that helps users securely record, manage, and monitor their daily blood glucose readings. Sweety provides a simple dashboard, reading management, and analytical reports to help users review their glucose history.
+A full-stack web application for securely recording, managing, and monitoring daily blood glucose readings. Sweety provides user authentication, glucose reading management, time-based reading validation, reports, pagination, and monthly glucose trend visualization.
 
----
+## 1. Project Overview
 
-## 📌 1. Project Overview
+**Sweety – Blood Glucose Tracker** is built using React, Node.js, Express.js, and PostgreSQL.
 
-**Sweety – Blood Glucose Tracker** is developed using React, Node.js, Express, and PostgreSQL.
+Users can:
 
-The application allows users to:
-- 👤 Create an account and securely log in.
-- 📝 Record daily blood glucose readings.
-- ✏️ View, edit, and delete their readings.
-- 📅 Filter readings by date.
-- 📊 Monitor daily and monthly glucose statistics.
-- 🔐 Access personalized information through authenticated accounts.
+- Create an account and securely log in.
+- Record daily blood glucose readings.
+- View, edit, and delete their readings.
+- Filter readings by date.
+- View daily, month-to-date, and previous-month reports.
+- Monitor glucose statistics and monthly trends.
+- Manage their profile information.
 
-Each user's glucose readings are private and accessible only to the authenticated user who created them.
+Each user's readings are isolated and accessible only through their authenticated account.
 
-## ✨ 2. Key Features
+## 2. Key Features
 
-### 🔐 User Authentication
-- User registration with Full Name, Email, Phone, Date of Birth, Gender, Password, and Confirm Password.
+### Authentication and User Management
+
+- User registration with full name, email, phone, date of birth, gender, password, and password confirmation.
 - Secure password hashing using bcrypt.
 - JWT-based authentication.
 - Protected application routes.
-- Authenticated user profile retrieval and management.
+- Authenticated user profile retrieval and supported profile updates.
 
-### 🩸 Glucose Reading Management
-- ➕ Add new glucose readings.
-- 📋 View previously recorded readings.
-- ✏️ Edit existing readings.
-- 🗑️ Delete readings with confirmation.
-- 📅 Filter readings by date.
-- Display readings in an organized list.
+### Glucose Reading Management
 
-### ⏰ Reading Categories
+- Add, view, edit, and delete glucose readings.
+- Filter readings by date.
+- Display readings in an organized dashboard.
+- Pagination on the readings API and reading interface.
 
-The application supports four reading slots:
+### Reading Categories and Time-Based Availability
 
-| Reading Slot | Availability |
+Sweety supports four reading slots:
+
+| Reading Slot | Available From |
 |---|---|
-| 🌅 Morning | 12:00 AM onwards |
-| 🍳 After breakfast | 8:00 AM onwards |
-| 🍱 After lunch | 12:00 PM onwards |
-| 🌙 After dinner | 7:00 PM onwards |
+| Morning | 12:00 AM |
+| After breakfast | 8:00 AM |
+| After lunch | 12:00 PM |
+| After dinner | 7:00 PM |
 
 For the current date, slots become available according to their configured unlock times. For past dates, all four slots are available.
 
-### ✅ Reading Validation Rules
+### Reading Validation Rules
 
 - Glucose values must be whole numbers.
 - Minimum allowed value: **40 mg/dL**.
 - Maximum allowed value: **600 mg/dL**.
-- 🚫 Future dates are not allowed.
-- Maximum four readings per user per day.
-- Only one reading is allowed per slot per date for each user.
-- Invalid or duplicate entries are rejected.
+- Future dates are not allowed.
+- Maximum of four readings per user per day.
+- Only one reading per slot per date per user.
+- Invalid and duplicate entries are rejected.
 
-### 📊 Reports and Analytics
+### Reports and Analytics
 
 Sweety provides three report categories:
 
-1. **📅 Daily Report**
-   - Select a date to view its glucose statistics.
-   - Displays highest, lowest, average, and total reading count.
+**Daily Report**
+- Select a date to view glucose statistics.
+- Displays highest, lowest, average, and total reading count.
 
-2. **📈 Month-to-Date Report**
-   - Displays statistics from the beginning of the current month through the selected report date, where applicable.
+**Month-to-Date Report**
+- Displays statistics from the first day of the current month through the report's selected end date.
+- Includes a daily-average glucose trend chart.
 
-3. **🗓️ Previous Month Report**
-   - Displays statistics for the complete previous calendar month.
+**Previous-Month Report**
+- Displays statistics for the complete previous calendar month.
 
 Each report includes:
-- 🔺 Highest glucose reading.
-- 🔻 Lowest glucose reading.
-- 📉 Average glucose reading, rounded to one decimal place.
-- 🔢 Total number of readings.
+- Highest glucose reading.
+- Lowest glucose reading.
+- Average glucose reading, rounded to one decimal place.
+- Total number of readings.
 - Appropriate empty states when no readings are available.
 
-### 👤 User Profile
-- View registered profile information.
-- Edit supported profile details.
-- Retain updated information after refreshing the application.
+### Pagination
 
-## 🛠️ 3. Technology Stack
+The authenticated readings endpoint supports pagination:
+
+- `page`: 1-based page number (default: `1`).
+- `limit`: Number of records per page (default: `20`, maximum: `100`).
+- Optional date filtering.
+- Pagination metadata includes page, limit, total records, and total pages.
+
+The frontend provides pagination controls for navigating reading history.
+
+### User Interface
+
+- Responsive dashboard and navigation.
+- Light and dark themes.
+- Loading and empty states.
+- Toast notifications and form validation feedback.
+- Monthly glucose trend chart.
+
+## 3. Technology Stack
 
 | Layer | Technologies |
 |---|---|
-| 🎨 Frontend | React, JavaScript, Vite |
-| 🧭 Routing | React Router |
-| 💅 Styling | CSS |
-| ⚙️ Backend | Node.js, Express.js |
-| 🗄️ Database | PostgreSQL |
-| 🔌 Database Integration | node-postgres (`pg`) |
-| 🔑 Authentication | JSON Web Token (JWT) |
-| 🔒 Password Security | bcrypt |
-| 🌐 API Communication | REST APIs |
+| Frontend | React, JavaScript, Vite |
+| Routing | React Router |
+| Styling | CSS |
+| Backend | Node.js, Express.js |
+| Database | PostgreSQL |
+| Database Integration | node-postgres (`pg`) |
+| Authentication | JWT (`jsonwebtoken`) |
+| Password Security | bcrypt |
+| API Communication | REST APIs |
+| Frontend Testing | Vitest, React Testing Library |
+| Containerization | Docker, Docker Compose |
+| Chart Visualization | Recharts, if used in the implementation |
 
-## 🏗️ 4. Application Architecture
+## 4. Application Architecture
 
 The application follows a frontend-backend-database architecture.
 
 ```text
-                 👤 USER
-                    |
-                    v
-           🎨 REACT FRONTEND
-              (React + Vite)
-                    |
-                    | REST API Requests
-                    | JWT Authentication
-                    v
-           ⚙️ NODE.JS BACKEND
-                (Express)
-                    |
-          ---------------------
-          |         |         |
-          v         v         v
-        🔐 Auth   🩸 Readings  📊 Reports
-        Routes     Routes     Routes
-          |         |         |
-          ---------------------
-                    |
-                    v
-             🗄️ POSTGRESQL
-                DATABASE
+             USER
+               |
+               v
+        REACT FRONTEND
+          (React + Vite)
+               |
+          REST API
+       JWT Authentication
+               |
+               v
+        NODE.JS BACKEND
+           (Express)
+               |
+      ---------------------
+      |         |         |
+      v         v         v
+    AUTH     READINGS   REPORTS
+    ROUTES    ROUTES     ROUTES
+      |         |         |
+      ---------------------
+               |
+               v
+          POSTGRESQL
+           DATABASE
 ```
 
-### Architecture Description
+**Frontend:** Handles the user interface, navigation, forms, client-side validation, and report visualization.
 
-- **Frontend:** Provides the user interface, forms, navigation, validation, and report displays.
-- **Backend:** Handles authentication, business logic, validation, and REST API requests.
-- **Database:** Stores user profiles and glucose readings.
-- **Authentication:** JWT tokens are used to authenticate protected API requests.
-- **Data Isolation:** Backend authorization ensures that users can access only their own reading records.
+**Backend:** Handles authentication, business logic, input validation, and REST API requests.
 
-## 📂 5. Project Folder Structure
+**Database:** Stores user profiles and glucose readings.
+
+**Authentication:** JWT tokens protect authenticated API requests.
+
+**Data Isolation:** Backend authorization ensures users can access only their own reading records.
+
+## 5. Project Folder Structure
+
+The following shows the main project organization. Refer to the repository for the complete file list.
 
 ```text
 sweety-glucose-tracker/
@@ -244,6 +167,7 @@ sweety-glucose-tracker/
 ├── backend/
 │   ├── db/
 │   │   ├── schema.sql
+│   │   ├── seed.sql
 │   │   └── migrations/
 │   │       └── 001_add_user_profile_fields.sql
 │   │
@@ -256,164 +180,210 @@ sweety-glucose-tracker/
 │   │   └── index.js
 │   │
 │   ├── .env.example
-│   └── package.json
+│   ├── Dockerfile
+│   ├── package.json
+│   └── package-lock.json
 │
 ├── frontend/
 │   ├── src/
 │   │   ├── api/
 │   │   ├── components/
+│   │   │   └── __tests__/
 │   │   ├── context/
 │   │   ├── pages/
+│   │   │   └── __tests__/
 │   │   ├── utils/
 │   │   ├── App.jsx
 │   │   └── main.jsx
 │   │
 │   ├── .env.example
-│   └── package.json
+│   ├── Dockerfile
+│   ├── package.json
+│   └── package-lock.json
 │
+├── docker-compose.yml
+├── .dockerignore
 ├── .gitignore
 └── README.md
 ```
 
-*Note: The folder structure above describes the main application organization. Refer to the repository for the complete file list.*
+## 6. Prerequisites
 
-## 💻 6. Prerequisites
+For local development:
 
-Install the following software before running the application:
-
-- 🟢 Node.js and npm.
-- 🐘 PostgreSQL.
-- 🌿 Git.
-- A code editor or IDE.
+- Node.js (v18 or later recommended).
+- npm.
+- PostgreSQL.
+- Git.
 - A modern web browser.
 
-Check the installed versions:
+For Docker-based setup:
+
+- Docker Desktop or Docker Engine.
+- Docker Compose.
+
+Check installed versions:
 
 ```powershell
 node --version
 npm --version
 psql --version
+docker --version
+docker compose version
 ```
 
-## 🚀 7. Installation and Setup
+## 7. Installation and Setup
 
-### Step 1: Clone the Repository
+### Option A: Run Locally
+
+#### Step 1: Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/kalyanramps/Sweety-Blood-Glucose-Tracker.git
+cd Sweety-Blood-Glucose-Tracker
 ```
 
-Navigate into the project:
+#### Step 2: Create the PostgreSQL Database
 
-```bash
-cd sweety-glucose-tracker
-```
-
-### Step 2: Create the PostgreSQL Database
-
-Open PostgreSQL or pgAdmin and create a database named:
+Create a database named `sweety_db` using PostgreSQL or pgAdmin.
 
 ```sql
 CREATE DATABASE sweety_db;
 ```
 
-### Step 3: Initialize the Database Schema
+#### Step 3: Initialize the Database Schema
 
-From the project root, execute:
+From the project root:
 
 ```bash
 psql -U postgres -d sweety_db -f backend/db/schema.sql
 ```
 
-This creates the database tables and constraints defined in the schema.
-
-**For an existing database:** If the database was created before the additional user profile fields were introduced, execute the migration:
+For an existing database that requires the profile-field migration:
 
 ```bash
 psql -U postgres -d sweety_db -f backend/db/migrations/001_add_user_profile_fields.sql
 ```
 
-The migration uses conditional column creation to avoid adding existing columns again.
+#### Step 4: Configure Environment Variables
 
-### Step 4: Configure Environment Variables
-
-Create local environment files using the supplied examples.
-
-In PowerShell:
+Copy the example files:
 
 ```powershell
 Copy-Item backend/.env.example backend/.env
 Copy-Item frontend/.env.example frontend/.env
 ```
 
-Update the local environment files according to the variable names and instructions in the respective `.env.example` files.
+Update the local environment variables according to the supplied examples.
 
-The backend requires the database connection configuration and a strong JWT secret.
+The backend requires a valid PostgreSQL connection string and a strong JWT secret.
 
-**🔒 Important security practices:**
-- Never commit `.env` files.
+**Security:**
+- Never commit actual `.env` files.
 - Never expose database passwords or JWT secrets.
 - Keep `.env.example` files free of real credentials.
 
-### Step 5: Install Backend Dependencies
+#### Step 5: Install and Run the Backend
 
 ```powershell
 cd backend
 npm install
-```
-
-Test the database connection:
-
-```powershell
 npm run db:test
-```
-
-Start the backend:
-
-```powershell
 npm start
 ```
 
 The backend runs at:
 
-```text
-http://localhost:5000
-```
+`http://localhost:5000`
 
-Health check endpoint:
+Health check:
 
-```text
-GET http://localhost:5000/api/health
-```
+`http://localhost:5000/api/health`
 
-### Step 6: Install Frontend Dependencies
+#### Step 6: Install and Run the Frontend
 
 Open another terminal:
 
 ```powershell
 cd frontend
 npm install
-```
-
-Start the frontend:
-
-```powershell
 npm run dev
 ```
 
-The frontend is available at:
+The frontend runs at:
 
-```text
-http://localhost:5173
+`http://localhost:5173`
+
+Open the URL in your browser to use Sweety.
+
+### Option B: Run with Docker Compose
+
+Docker Compose starts PostgreSQL, the backend, and the frontend together.
+
+From the project root:
+
+```powershell
+docker compose up --build -d
 ```
 
-Open the URL in your browser to access Sweety.
+Check container status:
 
-## 🌐 8. REST API Documentation
+```powershell
+docker compose ps
+```
 
-The backend exposes REST APIs for authentication, glucose reading management, and reporting.
+Open the application:
 
-### 🔐 Authentication APIs
+- Frontend: `http://localhost:5173`
+- Backend health check: `http://localhost:5000/api/health`
+
+View service logs:
+
+```powershell
+docker compose logs -f
+```
+
+Stop the services:
+
+```powershell
+docker compose down
+```
+
+**Database persistence:** Docker Compose uses a named PostgreSQL volume. Running `docker compose down` preserves the database data. Avoid `docker compose down -v` unless you intentionally want to delete the database volume and its contents.
+
+The default Compose credentials are for local development only. Use strong credentials and a secure JWT secret before deploying the application.
+
+## 8. Environment Variables
+
+Example backend configuration:
+
+```env
+PORT=5000
+DATABASE_URL=postgresql://postgres:your_password@localhost:5432/sweety_db
+JWT_SECRET=replace_with_a_secure_secret
+JWT_EXPIRES_IN=7d
+CLIENT_URL=http://localhost:5173
+```
+
+Example frontend configuration, if using Vite environment variables:
+
+```env
+VITE_API_URL=http://localhost:5000
+```
+
+Use the actual variable names required by the application. For Docker Compose, the database connection uses the Compose database service hostname.
+
+## 9. REST API Documentation
+
+All protected endpoints require a valid JWT access token.
+
+Authorization header:
+
+```text
+Authorization: Bearer YOUR_JWT_TOKEN
+```
+
+### Authentication APIs
 
 | Method | Endpoint | Description | Authentication |
 |---|---|---|---|
@@ -421,7 +391,7 @@ The backend exposes REST APIs for authentication, glucose reading management, an
 | POST | `/api/auth/login` | Authenticate a user | No |
 | GET | `/api/auth/me` | Retrieve authenticated user details | Yes |
 
-### 🩸 Glucose Reading APIs
+### Glucose Reading APIs
 
 | Method | Endpoint | Description | Authentication |
 |---|---|---|---|
@@ -430,13 +400,17 @@ The backend exposes REST APIs for authentication, glucose reading management, an
 | PUT | `/api/readings/:id` | Update a glucose reading | Yes |
 | DELETE | `/api/readings/:id` | Delete a glucose reading | Yes |
 
-Optional date filtering:
+Optional query parameters:
 
 ```text
 GET /api/readings?date=YYYY-MM-DD
+GET /api/readings?page=1&limit=20
+GET /api/readings?date=YYYY-MM-DD&page=1&limit=20
 ```
 
-### 📊 Reports APIs
+The paginated response includes the readings array and pagination metadata.
+
+### Reports APIs
 
 | Method | Endpoint | Description | Authentication |
 |---|---|---|---|
@@ -444,25 +418,25 @@ GET /api/readings?date=YYYY-MM-DD
 | GET | `/api/reports/month-to-date` | Month-to-date report | Yes |
 | GET | `/api/reports/previous-month` | Previous-month report | Yes |
 
-### ❤️ Health Check
+The month-to-date report also supports an optional end-date parameter:
+
+```text
+GET /api/reports/month-to-date?date=2026-12-03
+```
+
+### Health Check
 
 | Method | Endpoint | Description |
 |---|---|---|
 | GET | `/api/health` | Check backend availability |
 
-Protected endpoints require a valid JWT access token in the authorization header.
+## 10. Database Design
 
-```text
-Authorization: Bearer YOUR_JWT_TOKEN
-```
+PostgreSQL provides persistent storage for the application.
 
-## 🗄️ 9. Database Design
+### Main Tables
 
-The application uses PostgreSQL for persistent data storage.
-
-### Main Database Tables
-
-**👤 users**
+**users**
 
 Stores registered user information, including:
 - User ID.
@@ -472,11 +446,11 @@ Stores registered user information, including:
 - Date of birth.
 - Gender.
 - Hashed password.
-- Account timestamps, where defined in the schema.
+- Timestamps, where defined in the schema.
 
-**🩸 glucose_readings**
+**glucose_readings**
 
-Stores user glucose readings, including:
+Stores glucose readings, including:
 - Reading ID.
 - User ID.
 - Reading date.
@@ -484,51 +458,122 @@ Stores user glucose readings, including:
 - Glucose value in mg/dL.
 - Timestamps, where defined in the schema.
 
-### Database Constraints
+### Database Integrity
 
-The database schema includes integrity rules such as:
+The schema uses database constraints and relationships to support:
 - Unique email addresses.
 - Foreign key relationship between users and readings.
-- Valid glucose value constraints.
+- Valid glucose values.
 - Prevention of duplicate user/date/slot combinations.
-- Indexing to support reading retrieval.
+- Efficient reading retrieval through indexes.
 
-Deleting a user is configured to cascade to their associated reading records, as defined by the database schema.
+User deletion behavior follows the foreign-key configuration in the schema.
 
-## 🔐 10. Authentication and Data Security
+### Database Seed Data
 
-Security is an important part of Sweety.
+The repository should include a database seed script at:
 
-- Passwords are hashed using bcrypt before being stored.
-- JWT is used for authenticated API access.
-- Protected routes prevent unauthorized access.
-- Backend middleware verifies authentication tokens.
-- Reading operations are scoped to the authenticated user.
-- Database constraints help prevent invalid and duplicate records.
-- Environment variables are used for sensitive configuration.
+`backend/db/seed.sql`
 
-**User Data Isolation:** A user cannot access another user's readings through the normal authenticated API operations.
+For a local database, execute it after initializing the schema:
 
-## 📈 11. Reports and Calculation Logic
+```bash
+psql -U postgres -d sweety_db -f backend/db/seed.sql
+```
 
-Sweety calculates glucose statistics using stored reading records.
+Use only synthetic demonstration records. Never include personal health information or plaintext passwords in seed data. If demo users are included, store passwords as properly generated bcrypt hashes.
+
+## 11. Authentication and Data Security
+
+Security measures include:
+
+- Password hashing using bcrypt.
+- JWT-based authentication.
+- Protected application routes.
+- Backend authentication middleware.
+- User-specific reading access.
+- Database constraints for data integrity.
+- Environment variables for sensitive configuration.
+
+**User Data Isolation:** Reading operations are scoped to the authenticated user. Users cannot access another user's records through the normal authenticated API operations.
+
+## 12. Reports and Calculation Logic
+
+Sweety calculates statistics using the readings stored for the requested reporting period.
 
 | Metric | Description |
 |---|---|
-| 🔺 Highest | Maximum glucose value in the report period |
-| 🔻 Lowest | Minimum glucose value in the report period |
-| 📊 Average | Sum of glucose readings divided by reading count |
-| 🔢 Count | Total number of readings in the report period |
+| Highest | Maximum glucose value |
+| Lowest | Minimum glucose value |
+| Average | Sum of glucose readings divided by reading count |
+| Count | Total number of readings |
 
 Average values are rounded to one decimal place.
 
-When no readings exist for the selected period, the application displays an appropriate empty state rather than misleading statistics.
+When no readings are available for a selected period, the application displays an appropriate empty state.
 
-## 🧪 12. Manual Testing Checklist
+The monthly trend chart displays daily average glucose values for the month-to-date reporting period.
 
-The following checklist can be used to verify the application's main requirements.
+## 13. Testing and Verification
 
-### 🔐 Authentication
+### Frontend Automated Tests
+
+The frontend uses Vitest and React Testing Library.
+
+Run the tests:
+
+```powershell
+cd frontend
+npm install
+npm test
+```
+
+Run tests in watch mode:
+
+```powershell
+npm run test:watch
+```
+
+The current component-level test suite covers:
+
+- Login form rendering.
+- Login invalid-email validation.
+- Glucose reading form rendering.
+- Rejection of an out-of-range glucose value.
+
+**Latest verified result:** 4 tests passed across 2 test files.
+
+These are component-level tests and do not replace end-to-end testing against a live backend and database.
+
+### Backend Database Connection Test
+
+From the backend folder:
+
+```powershell
+cd backend
+npm run db:test
+```
+
+This verifies PostgreSQL connectivity.
+
+### Frontend Production Build
+
+```powershell
+cd frontend
+npm run build
+```
+
+### Backend Health Check
+
+With the backend running:
+
+```powershell
+Invoke-RestMethod http://localhost:5000/api/health
+```
+
+### Manual Testing Checklist
+
+**Authentication**
 - [ ] Register a new user.
 - [ ] Log in with valid credentials.
 - [ ] Reject incorrect login credentials.
@@ -537,60 +582,63 @@ The following checklist can be used to verify the application's main requirement
 - [ ] Verify logout.
 - [ ] Verify protected routes.
 
-### 🩸 Reading Management
+**Reading Management**
 - [ ] Add a glucose reading.
 - [ ] View saved readings.
 - [ ] Edit an existing reading.
 - [ ] Delete a reading.
 - [ ] Filter readings by date.
+- [ ] Verify pagination.
 - [ ] Prevent duplicate readings for the same slot and date.
 - [ ] Reject values below 40 mg/dL.
 - [ ] Reject values above 600 mg/dL.
 - [ ] Reject decimal values.
 - [ ] Reject future dates.
-- [ ] Verify the maximum four readings per day.
+- [ ] Verify the maximum of four readings per day.
 - [ ] Verify time-based slot availability.
 
-### 📊 Reports
+**Reports**
 - [ ] Verify the Daily Report.
 - [ ] Verify the Month-to-Date Report.
-- [ ] Verify the Previous Month Report.
+- [ ] Verify the Previous-Month Report.
 - [ ] Verify highest and lowest values.
 - [ ] Verify average calculation.
 - [ ] Verify reading count.
+- [ ] Verify monthly trend chart.
 - [ ] Verify empty states.
 
-### 🔒 Security and Persistence
+**Security and Persistence**
 - [ ] Verify user-specific reading access.
 - [ ] Verify that one user cannot access another user's readings.
 - [ ] Verify data persistence after refreshing.
 - [ ] Verify data persistence after logout and login.
 
-### ⚙️ Build and Dependencies
+**Build and Deployment**
 - [ ] Verify backend database connectivity.
-- [ ] Verify backend dependencies.
+- [ ] Verify frontend automated tests.
 - [ ] Verify frontend production build.
+- [ ] Verify Docker Compose startup.
+- [ ] Verify backend health endpoint.
 
-*This is a manual verification checklist. Mark each item only after testing it successfully.*
+Only mark manual checks as complete after testing them.
 
-## 🖼️ 13. Application Screenshots
+## 14. Application Screenshots
 
-Add actual screenshots of the running application to this section before final submission.
+Screenshots of the running application can be added to a `screenshots/` directory.
 
 Recommended screenshots:
 
-1. Registration Page
-2. Login Page
-3. Dashboard
-4. Add Glucose Reading Form
-5. Reading History
-6. Edit Reading
-7. Daily Report
-8. Month-to-Date Report
-9. Previous Month Report
-10. User Profile
+1. Registration Page.
+2. Login Page.
+3. Dashboard.
+4. Add Glucose Reading Form.
+5. Reading History.
+6. Daily Report.
+7. Month-to-Date Report and Trend Chart.
+8. Previous-Month Report.
+9. User Profile.
 
-Example repository organization:
+Example directory:
 
 ```text
 screenshots/
@@ -604,107 +652,51 @@ screenshots/
 └── profile.png
 ```
 
-After adding these images, embed them using Markdown. For example:
+Embed actual screenshots in this section once they have been added to the repository.
+
+Example:
 
 ```markdown
 ![Sweety Dashboard](screenshots/dashboard.png)
 ```
 
-## 🔮 14. Future Enhancements
+## 15. Future Enhancements
 
 Potential improvements for future versions include:
 
-- 📉 Interactive glucose trend charts.
-- 📄 Exportable PDF reports.
-- 🔎 Additional report filters.
-- 📱 Improved mobile responsiveness.
-- 🧪 Automated backend and frontend tests.
-- ☁️ Deployment to a cloud hosting platform.
-- ♿ Enhanced accessibility.
+- Exportable PDF reports.
+- Additional reporting filters.
+- Expanded automated backend and end-to-end tests.
+- Cloud deployment.
+- Enhanced accessibility.
+- Additional notification and reminder functionality.
 
-These are potential future enhancements and should not be considered implemented features unless added to the application.
+These are possible future enhancements and are not represented as implemented features.
 
-## 📌 15. Project Status
+## 16. Project Information
 
 | Detail | Information |
 |---|---|
 | Project | Sweety – Blood Glucose Tracker |
-| Type | Full-Stack Web Application |
+| Project Type | Full-Stack Web Application |
 | Frontend | React + Vite |
 | Backend | Node.js + Express.js |
 | Database | PostgreSQL |
+| Testing | Vitest + React Testing Library |
+| Containerization | Docker Compose |
 | Purpose | Secure glucose reading management and reporting |
-| Development Status | Core application features implemented |
 
-Refer to the manual testing checklist and the latest repository version for verification status.
+## 17. Author and Repository
 
-## 👨‍💻 16. Author and Repository
+**Project:** Sweety – Blood Glucose Tracker
 
-**Project Name:** Sweety – Blood Glucose Tracker
+**GitHub Repository:**
+https://github.com/kalyanramps/Sweety-Blood-Glucose-Tracker
 
-**GitHub Repository:** [Sweety – Blood Glucose Tracker](https://github.com/kalyanramps/Sweety-Blood-Glucose-Tracker)
-
-**Developed as:** Kenpath Junior Full Stack Developer – JavaScript & AI Assignment
+**Assignment:** Kenpath – Junior Full Stack Developer, JavaScript & AI
 
 ---
 
 ⭐ Thank you for reviewing Sweety – Blood Glucose Tracker!
 
-**Built with ❤️ using React, Node.js, Express, and PostgreSQL.**
-
-
-## Phase 3 additions
-
-### Reading pagination
-
-The authenticated `GET /api/readings` endpoint supports optional pagination query parameters:
-
-- `page`: 1-based page number (default: `1`)
-- `limit`: page size from `1` to `100` (default: `20`)
-- `date`: optional `YYYY-MM-DD` filter; pagination is applied after this filter
-
-Example: `GET /api/readings?page=1&limit=20`
-
-The response keeps the existing `readings` array and adds a `pagination` object containing `page`, `limit`, `total`, and `totalPages`. Existing clients that only read `readings` remain compatible.
-
-### Monthly glucose trend
-
-The Month-to-Date report includes a daily-average line chart. The optional `date` query parameter sets the report's end date, and the report begins on the first day of that same month. If omitted, the end date defaults to today.
-
-Example: `GET /api/reports/month-to-date?date=2026-12-03`
-
-## Phase 4: Docker Compose and frontend tests
-
-### Run the full application with Docker
-
-Prerequisites: Docker Desktop (or Docker Engine) with the Compose plugin.
-
-1. From the project root, optionally create a root `.env` file with `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, and a strong `JWT_SECRET`.
-2. Build and start all services:
-
-```bash
-docker compose up --build
-```
-
-3. Open the frontend at `http://localhost:5173`. The backend health endpoint is `http://localhost:5000/api/health`.
-4. Stop services with `Ctrl+C`, then run `docker compose down`. To also delete the local database volume, use `docker compose down -v` (this permanently deletes its data).
-
-The PostgreSQL schema is initialized automatically on the first database-volume creation. If you change `backend/db/schema.sql` after the volume already exists, apply the schema/migrations manually or recreate the volume for a disposable development database.
-
-**Important:** The default Compose credentials are for local development only. Set a strong `JWT_SECRET` and database password before sharing or deploying the application. Do not commit `.env` files.
-
-### Run frontend tests
-
-```bash
-cd frontend
-npm install
-npm test
-```
-
-Run tests in watch mode during development:
-
-```bash
-npm run test:watch
-```
-
-The Vitest + React Testing Library suite currently checks login form rendering and invalid-email validation, plus glucose-reading form rendering and rejection of an out-of-range value. These are component-level tests; they do not replace end-to-end testing against a live backend/database.
+**Built with React, Node.js, Express.js, and PostgreSQL.**

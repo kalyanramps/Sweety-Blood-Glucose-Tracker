@@ -13,7 +13,7 @@ services:
       - sweety-postgres-data:/var/lib/postgresql/data
       - ./backend/db/schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-sweety_db}"]
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-sweety_db}" ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -23,6 +23,7 @@ services:
     container_name: sweety-backend
     restart: unless-stopped
     environment:
+      TZ: Asia/Kolkata
       PORT: 5000
       DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-sweety_local_password}@db:5432/${POSTGRES_DB:-sweety_db}
       CLIENT_URL: http://localhost:5173
