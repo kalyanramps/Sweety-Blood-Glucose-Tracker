@@ -672,3 +672,39 @@ The response keeps the existing `readings` array and adds a `pagination` object 
 The Month-to-Date report includes a daily-average line chart. The optional `date` query parameter sets the report's end date, and the report begins on the first day of that same month. If omitted, the end date defaults to today.
 
 Example: `GET /api/reports/month-to-date?date=2026-12-03`
+
+## Phase 4: Docker Compose and frontend tests
+
+### Run the full application with Docker
+
+Prerequisites: Docker Desktop (or Docker Engine) with the Compose plugin.
+
+1. From the project root, optionally create a root `.env` file with `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, and a strong `JWT_SECRET`.
+2. Build and start all services:
+
+```bash
+docker compose up --build
+```
+
+3. Open the frontend at `http://localhost:5173`. The backend health endpoint is `http://localhost:5000/api/health`.
+4. Stop services with `Ctrl+C`, then run `docker compose down`. To also delete the local database volume, use `docker compose down -v` (this permanently deletes its data).
+
+The PostgreSQL schema is initialized automatically on the first database-volume creation. If you change `backend/db/schema.sql` after the volume already exists, apply the schema/migrations manually or recreate the volume for a disposable development database.
+
+**Important:** The default Compose credentials are for local development only. Set a strong `JWT_SECRET` and database password before sharing or deploying the application. Do not commit `.env` files.
+
+### Run frontend tests
+
+```bash
+cd frontend
+npm install
+npm test
+```
+
+Run tests in watch mode during development:
+
+```bash
+npm run test:watch
+```
+
+The Vitest + React Testing Library suite currently checks login form rendering and invalid-email validation, plus glucose-reading form rendering and rejection of an out-of-range value. These are component-level tests; they do not replace end-to-end testing against a live backend/database.
