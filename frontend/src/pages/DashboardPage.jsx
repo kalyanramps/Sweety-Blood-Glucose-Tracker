@@ -9,6 +9,7 @@ import {
 import ReadingForm from '../components/ReadingForm';
 import ReadingList from '../components/ReadingList';
 import { useAuth } from '../context/AuthContext';
+import { getTodayDateString } from '../utils/constants';
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -20,6 +21,14 @@ export default function DashboardPage() {
   const [filterDate, setFilterDate] = useState('');
   const [editingReading, setEditingReading] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
+
+  const numericValues = readings.map((reading) => Number(reading.value)).filter(Number.isFinite);
+  const averageValue = numericValues.length
+    ? (numericValues.reduce((sum, value) => sum + value, 0) / numericValues.length).toFixed(1)
+    : '—';
+  const selectedDay = filterDate || getTodayDateString();
+  const selectedDayCount = readings.filter((reading) => String(reading.reading_date).slice(0, 10) === selectedDay).length;
+  const latestReading = readings[0];
 
   const loadReadings = useCallback(async (dateFilter) => {
     try {
@@ -116,6 +125,33 @@ export default function DashboardPage() {
             <span className="profile-value">{user?.gender || '—'}</span>
           </div>
         </div>
+      </section>
+
+      <section className="dashboard-summary" aria-label="Reading overview">
+        <article className="summary-card dashboard-stat-card">
+          <span className="dashboard-stat-icon" aria-hidden="true">📋</span>
+          <span className="summary-label">Readings shown</span>
+          <strong className="summary-value">{readings.length}</strong>
+          <span className="dashboard-stat-note">In the current view</span>
+        </article>
+        <article className="summary-card dashboard-stat-card">
+          <span className="dashboard-stat-icon" aria-hidden="true">📅</span>
+          <span className="summary-label">{filterDate ? 'Selected-day readings' : "Today's readings"}</span>
+          <strong className="summary-value">{selectedDayCount}</strong>
+          <span className="dashboard-stat-note">{filterDate ? 'On the selected date' : 'Logged today'}</span>
+        </article>
+        <article className="summary-card dashboard-stat-card">
+          <span className="dashboard-stat-icon" aria-hidden="true">📈</span>
+          <span className="summary-label">Average glucose</span>
+          <strong className="summary-value">{averageValue}</strong>
+          <span className="dashboard-stat-note">mg/dL · Current view</span>
+        </article>
+        <article className="summary-card dashboard-stat-card">
+          <span className="dashboard-stat-icon" aria-hidden="true">💧</span>
+          <span className="summary-label">Latest reading</span>
+          <strong className="summary-value">{latestReading ? `${latestReading.value}` : '—'}</strong>
+          <span className="dashboard-stat-note">{latestReading ? 'mg/dL' : 'No readings yet'}</span>
+        </article>
       </section>
 
       {successMessage && (
