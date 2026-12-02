@@ -6,6 +6,8 @@ export default function ReadingList({
   error,
   filterDate,
   onFilterDateChange,
+  pagination,
+  onPageChange,
   onEdit,
   onDelete,
   deletingId,
@@ -120,6 +122,32 @@ export default function ReadingList({
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {!loading && pagination && pagination.totalPages > 1 && (
+        <div className="pagination-bar" aria-label="Reading list pagination">
+          <span className="muted-text-tight">
+            Page {pagination.page} of {pagination.totalPages} · {pagination.total} readings
+          </span>
+          <div className="pagination-actions">
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => onPageChange(pagination.page - 1)}
+              disabled={pagination.page <= 1}
+            >
+              Previous
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => onPageChange(pagination.page + 1)}
+              disabled={pagination.page >= pagination.totalPages}
+            >
+              Next
+            </button>
+          </div>
         </div>
       )}
     </section>

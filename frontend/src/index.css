@@ -1121,3 +1121,39 @@ select:-webkit-autofill {
 @media (prefers-reduced-motion: reduce) {
   .toast, .skeleton, .auth-card { animation: none !important; }
 }
+
+
+/* Phase 3: reading pagination and monthly glucose trend */
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.pagination-actions { display: flex; align-items: center; gap: 8px; }
+.pagination-actions .btn:disabled { opacity: .45; cursor: not-allowed; }
+.glucose-chart-card { margin: 18px 0; }
+.chart-point-count {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: .82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.chart-scroll { width: 100%; overflow-x: auto; }
+.glucose-chart { display: block; width: 100%; min-width: 420px; height: auto; overflow: visible; }
+.chart-grid-line { stroke: var(--border); stroke-width: 1; stroke-dasharray: 4 5; }
+.chart-axis-label { fill: var(--muted); font-size: 11px; }
+.chart-line { fill: none; stroke: var(--primary); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.chart-dot { fill: var(--surface); stroke: var(--primary); stroke-width: 3; }
+@media (max-width: 520px) {
+  .pagination-bar { align-items: flex-start; flex-direction: column; }
+  .pagination-actions { width: 100%; }
+  .pagination-actions .btn { flex: 1; }
+}

@@ -82,9 +82,10 @@ export function updateProfile({ name, phone, date_of_birth, gender }) {
   });
 }
 
-export function fetchReadings(date = '') {
-  const query = date ? `?date=${encodeURIComponent(date)}` : '';
-  return apiRequest(`/api/readings${query}`);
+export function fetchReadings(date = '', page = 1, limit = 20) {
+  const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+  if (date) params.set('date', date);
+  return apiRequest(`/api/readings?${params.toString()}`);
 }
 
 export function createReading({ reading_date, time_slot, value }) {
@@ -112,8 +113,9 @@ export function fetchDailyReport(date = '') {
   return apiRequest(`/api/reports/daily${query}`);
 }
 
-export function fetchMonthToDateReport() {
-  return apiRequest('/api/reports/month-to-date');
+export function fetchMonthToDateReport(date = '') {
+  const query = date ? `?date=${encodeURIComponent(date)}` : '';
+  return apiRequest(`/api/reports/month-to-date${query}`);
 }
 
 export function fetchPreviousMonthReport() {

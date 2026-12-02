@@ -13,6 +13,84 @@ const REPORT_TABS = [
   { id: 'previous-month', label: 'Previous Month' },
 ];
 
+
+function MonthlyGlucoseChart({ readings }) {
+  const byDate = new Map();
+  readings.forEach((reading) => {
+    const date = String(reading.reading_date).slice(0, 10);
+    const values = byDate.get(date) || [];
+    values.push(Number(reading.value));
+    byDate.set(date, values);
+  });
+
+  const points = [...byDate.entries()]
+    .map(([date, values]) => ({
+      date,
+      value: values.reduce((sum, value) => sum + value, 0) / values.length,
+    }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  if (points.length === 0) return null;
+
+  const width = 720;
+  const height = 250;
+  const left = 48;
+  const right = 690;
+  const top = 24;
+  const bottom = 194;
+  const values = points.map((point) => point.value);
+  const minValue = Math.min(...values);
+  const maxValue = Math.max(...values);
+  const range = Math.max(maxValue - minValue, 20);
+  const chartMin = Math.max(0, minValue - range * 0.2);
+  const chartMax = maxValue + range * 0.2;
+  const x = (index) => points.length === 1
+    ? (left + right) / 2
+    : left + (index / (points.length - 1)) * (right - left);
+  const y = (value) => bottom - ((value - chartMin) / (chartMax - chartMin)) * (bottom - top);
+  const polyline = points.map((point, index) => `${x(index)},${y(point.value)}`).join(' ');
+
+  return (
+    <section className="card glucose-chart-card">
+      <div className="section-header">
+        <div>
+          <h2>Monthly Glucose Trend</h2>
+          <p className="muted-text-tight">Daily average glucose level for the selected month (mg/dL)</p>
+        </div>
+        <span className="chart-point-count">{points.length} days</span>
+      </div>
+      <div className="chart-scroll">
+        <svg className="glucose-chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Line chart of daily average glucose readings">
+          {[0, 1, 2, 3].map((step) => {
+            const value = chartMin + ((chartMax - chartMin) * step) / 3;
+            const yy = y(value);
+            return (
+              <g key={step}>
+                <line x1={left} y1={yy} x2={right} y2={yy} className="chart-grid-line" />
+                <text x={left - 9} y={yy + 4} textAnchor="end" className="chart-axis-label">{Math.round(value)}</text>
+              </g>
+            );
+          })}
+          <polyline points={polyline} className="chart-line" />
+          {points.map((point, index) => (
+            <g key={point.date}>
+              <circle cx={x(index)} cy={y(point.value)} r="5" className="chart-dot">
+                <title>{point.date}: {point.value.toFixed(1)} mg/dL</title>
+              </circle>
+              {(index === 0 || index === points.length - 1 || index % Math.ceil(points.length / 6) === 0) && (
+                <text x={x(index)} y={bottom + 24} textAnchor="middle" className="chart-axis-label">
+                  {Number(point.date.slice(8, 10))}
+                </text>
+              )}
+            </g>
+          ))}
+          <text x={left} y={height - 5} className="chart-axis-label">Day of month</text>
+        </svg>
+      </div>
+    </section>
+  );
+}
+
 export default function ReportsPage() {
   const today = getTodayDateString();
   const [activeTab, setActiveTab] = useState('daily');
@@ -48,7 +126,7 @@ export default function ReportsPage() {
         if (activeTab === 'daily') {
           data = await fetchDailyReport(selectedDate);
         } else if (activeTab === 'month-to-date') {
-          data = await fetchMonthToDateReport();
+          data = await fetchMonthToDateReport(selectedDate);
         } else {
           data = await fetchPreviousMonthReport();
         }
@@ -119,10 +197,10 @@ export default function ReportsPage() {
             ))}
           </div>
 
-          {activeTab === 'daily' && (
+          {(activeTab === 'daily' || activeTab === 'month-to-date') && (
             <div className="filter-bar">
               <label htmlFor="report-date" className="filter-label">
-                Report Date
+                {activeTab === 'daily' ? 'Report Date' : 'Month through'}
               </label>
               <input
                 id="report-date"
@@ -148,6 +226,10 @@ export default function ReportsPage() {
           <p className="muted-text">Loading report...</p>
         ) : !error ? (
           <>
+            {activeTab === 'month-to-date' && (
+              <MonthlyGlucoseChart readings={readings} />
+            )}
+
             <div className="summary-grid">
               <div className="summary-card">
                 <span className="summary-label">Highest</span>

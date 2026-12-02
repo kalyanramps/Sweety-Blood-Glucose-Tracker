@@ -651,3 +651,24 @@ Refer to the manual testing checklist and the latest repository version for veri
 ⭐ Thank you for reviewing Sweety – Blood Glucose Tracker!
 
 **Built with ❤️ using React, Node.js, Express, and PostgreSQL.**
+
+
+## Phase 3 additions
+
+### Reading pagination
+
+The authenticated `GET /api/readings` endpoint supports optional pagination query parameters:
+
+- `page`: 1-based page number (default: `1`)
+- `limit`: page size from `1` to `100` (default: `20`)
+- `date`: optional `YYYY-MM-DD` filter; pagination is applied after this filter
+
+Example: `GET /api/readings?page=1&limit=20`
+
+The response keeps the existing `readings` array and adds a `pagination` object containing `page`, `limit`, `total`, and `totalPages`. Existing clients that only read `readings` remain compatible.
+
+### Monthly glucose trend
+
+The Month-to-Date report includes a daily-average line chart. The optional `date` query parameter sets the report's end date, and the report begins on the first day of that same month. If omitted, the end date defaults to today.
+
+Example: `GET /api/reports/month-to-date?date=2026-12-03`

@@ -20,6 +20,8 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [listError, setListError] = useState('');
   const [filterDate, setFilterDate] = useState('');
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({ page: 1, limit: 20, total: 0, totalPages: 0 });
   const [editingReading, setEditingReading] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
 
@@ -31,12 +33,13 @@ export default function DashboardPage() {
   const selectedDayCount = readings.filter((reading) => String(reading.reading_date).slice(0, 10) === selectedDay).length;
   const latestReading = readings[0];
 
-  const loadReadings = useCallback(async (dateFilter) => {
+  const loadReadings = useCallback(async (dateFilter, pageNumber) => {
     try {
       setLoading(true);
       setListError('');
-      const data = await fetchReadings(dateFilter);
+      const data = await fetchReadings(dateFilter, pageNumber, 20);
       setReadings(data.readings || []);
+      setPagination(data.pagination || { page: pageNumber, limit: 20, total: (data.readings || []).length, totalPages: 1 });
     } catch (err) {
       setListError(err.message || 'Failed to load readings.');
     } finally {
@@ -45,8 +48,8 @@ export default function DashboardPage() {
   }, []);
 
   useEffect(() => {
-    loadReadings(filterDate);
-  }, [filterDate, loadReadings]);
+    loadReadings(filterDate, page);
+  }, [filterDate, page, loadReadings]);
 
   async function handleSaveReading(payload) {
     if (editingReading) {
@@ -58,7 +61,12 @@ export default function DashboardPage() {
       showToast('Reading added successfully.');
     }
 
-    await loadReadings(filterDate);
+    if (!editingReading) {
+      setPage(1);
+      await loadReadings(filterDate, 1);
+    } else {
+      await loadReadings(filterDate, page);
+    }
   }
 
   function handleEditClick(reading) {
@@ -80,7 +88,11 @@ export default function DashboardPage() {
         setEditingReading(null);
       }
       showToast('Reading deleted.');
-      await loadReadings(filterDate);
+      if (readings.length === 1 && page > 1) {
+        setPage((currentPage) => Math.max(1, currentPage - 1));
+      } else {
+        await loadReadings(filterDate, page);
+      }
     } catch (err) {
       setListError(err.message || 'Failed to delete reading.');
       showToast(err.message || 'Failed to delete reading.', 'error');
@@ -163,7 +175,9 @@ export default function DashboardPage() {
         loading={loading}
         error={listError}
         filterDate={filterDate}
-        onFilterDateChange={setFilterDate}
+        onFilterDateChange={(date) => { setFilterDate(date); setPage(1); }}
+        pagination={pagination}
+        onPageChange={setPage}
         onEdit={handleEditClick}
         onDelete={handleDeleteReading}
         deletingId={deletingId}

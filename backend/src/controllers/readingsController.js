@@ -41,7 +41,17 @@ async function listReadings(req, res, next) {
     const userId = req.user.id;
     const { date } = req.query;
 
-    const params = [userId];
+    // Pagination is optional: existing clients can continue calling /readings
+    // without parameters and receive the first 20 rows plus metadata.
+    const page = Number.parseInt(req.query.page ?? '1', 10);
+    const limit = Number.parseInt(req.query.limit ?? '20', 10);
+    if (!Number.isInteger(page) || page < 1 || !Number.isInteger(limit) || limit < 1 || limit > 100) {
+      return res.status(400).json({
+        error: 'page must be >= 1 and limit must be between 1 and 100',
+      });
+    }
+
+    const whereParams = [userId];
     let whereClause = 'WHERE user_id = $1';
 
     if (date !== undefined) {
@@ -50,19 +60,35 @@ async function listReadings(req, res, next) {
           .status(400)
           .json({ error: 'date filter must be a valid YYYY-MM-DD date' });
       }
-      params.push(date);
+      whereParams.push(date);
       whereClause += ' AND reading_date = $2';
     }
 
+    const countResult = await db.query(
+      `SELECT COUNT(*)::int AS total FROM glucose_readings ${whereClause}`,
+      whereParams
+    );
+    const total = countResult.rows[0].total;
+    const offset = (page - 1) * limit;
+    const dataParams = [...whereParams, limit, offset];
     const result = await db.query(
       `SELECT ${READING_SELECT}
        FROM glucose_readings
        ${whereClause}
-       ORDER BY reading_date DESC, ${SLOT_ORDER_SQL} ASC`,
-      params
+       ORDER BY reading_date DESC, ${SLOT_ORDER_SQL} ASC
+       LIMIT $${dataParams.length - 1} OFFSET $${dataParams.length}`,
+      dataParams
     );
 
-    return res.json({ readings: result.rows });
+    return res.json({
+      readings: result.rows,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    });
   } catch (err) {
     return next(err);
   }

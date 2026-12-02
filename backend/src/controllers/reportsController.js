@@ -80,11 +80,21 @@ async function getDailyReport(req, res, next) {
 
 async function getMonthToDateReport(req, res, next) {
   try {
-    const now = new Date();
-    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-    const startDate = formatLocalDate(startOfMonth);
-    const endDate = formatLocalDate(now);
+    const today = getTodayDateString();
+    const rawDate = req.query.date;
+    const endDate = typeof rawDate === 'string' && rawDate.trim() !== ''
+      ? rawDate.trim()
+      : today;
 
+    if (!isValidCalendarDate(endDate)) {
+      return res.status(400).json({ error: 'date must be a valid YYYY-MM-DD date' });
+    }
+    if (endDate > today) {
+      return res.status(400).json({ error: 'Future dates are not allowed' });
+    }
+
+    const [year, month] = endDate.split('-').map(Number);
+    const startDate = `${year}-${String(month).padStart(2, '0')}-01`;
     const report = await buildReport(
       req.user.id,
       'month-to-date',
