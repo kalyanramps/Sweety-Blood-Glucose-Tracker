@@ -642,7 +642,7 @@ Refer to the manual testing checklist and the latest repository version for veri
 
 **Project Name:** Sweety – Blood Glucose Tracker
 
-**GitHub Repository:** YOUR_GITHUB_REPOSITORY_URL
+**GitHub Repository:** [Sweety – Blood Glucose Tracker](https://github.com/kalyanramps/Sweety-Blood-Glucose-Tracker)
 
 **Developed as:** Kenpath Junior Full Stack Developer – JavaScript & AI Assignment
 
