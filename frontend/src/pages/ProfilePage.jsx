@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import {
   GENDER_OPTIONS,
   formatDisplayDate,
@@ -9,6 +10,7 @@ import {
 
 export default function ProfilePage() {
   const { user, updateProfile } = useAuth();
+  const { showToast } = useToast();
 
   const [isEditing, setIsEditing] = useState(false);
   const [name, setName] = useState('');
@@ -69,9 +71,11 @@ export default function ProfilePage() {
       setSaving(true);
       await updateProfile(payload);
       setIsEditing(false);
-      setSuccess('Profile updated successfully.');
+      setSuccess('');
+      showToast('Profile updated successfully.');
     } catch (err) {
       setError(err.message || 'Failed to update profile.');
+      showToast(err.message || 'Failed to update profile.', 'error');
     } finally {
       setSaving(false);
     }
@@ -79,7 +83,7 @@ export default function ProfilePage() {
 
   return (
     <main className="page-container">
-      <section className="card">
+      <section className="card profile-card">
         <div className="section-header">
           <div>
             <h1>Your Profile</h1>

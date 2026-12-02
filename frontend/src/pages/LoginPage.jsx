@@ -44,8 +44,8 @@ export default function LoginPage() {
 
   return (
     <main className="auth-container">
-      <section className="card">
-        <h1>Log In to Sweety Account</h1>
+      <section className="card auth-card">
+        <h1>Log in to Sweety</h1>
         <p className="muted-text">Track your daily blood glucose readings.</p>
 
         {error && <div className="alert alert-error">{error}</div>}

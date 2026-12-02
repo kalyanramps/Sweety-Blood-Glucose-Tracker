@@ -9,15 +9,16 @@ import {
 import ReadingForm from '../components/ReadingForm';
 import ReadingList from '../components/ReadingList';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { getTodayDateString } from '../utils/constants';
 
 export default function DashboardPage() {
   const { user } = useAuth();
+  const { showToast } = useToast();
 
   const [readings, setReadings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [listError, setListError] = useState('');
-  const [successMessage, setSuccessMessage] = useState('');
   const [filterDate, setFilterDate] = useState('');
   const [editingReading, setEditingReading] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
@@ -48,22 +49,19 @@ export default function DashboardPage() {
   }, [filterDate, loadReadings]);
 
   async function handleSaveReading(payload) {
-    setSuccessMessage('');
-
     if (editingReading) {
       await updateReading(editingReading.id, payload);
       setEditingReading(null);
-      setSuccessMessage('Reading updated successfully.');
+      showToast('Reading updated successfully.');
     } else {
       await createReading(payload);
-      setSuccessMessage('Reading added successfully.');
+      showToast('Reading added successfully.');
     }
 
     await loadReadings(filterDate);
   }
 
   function handleEditClick(reading) {
-    setSuccessMessage('');
     setEditingReading(reading);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -77,15 +75,15 @@ export default function DashboardPage() {
     try {
       setDeletingId(reading.id);
       setListError('');
-      setSuccessMessage('');
       await deleteReading(reading.id);
       if (editingReading?.id === reading.id) {
         setEditingReading(null);
       }
-      setSuccessMessage('Reading deleted.');
+      showToast('Reading deleted.');
       await loadReadings(filterDate);
     } catch (err) {
       setListError(err.message || 'Failed to delete reading.');
+      showToast(err.message || 'Failed to delete reading.', 'error');
     } finally {
       setDeletingId(null);
     }
@@ -153,10 +151,6 @@ export default function DashboardPage() {
           <span className="dashboard-stat-note">{latestReading ? 'mg/dL' : 'No readings yet'}</span>
         </article>
       </section>
-
-      {successMessage && (
-        <div className="alert alert-success">{successMessage}</div>
-      )}
 
       <ReadingForm
         editingReading={editingReading}

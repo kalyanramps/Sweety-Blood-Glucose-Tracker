@@ -51,7 +51,18 @@ export default function ReadingList({
       {error && <div className="alert alert-error">{error}</div>}
 
       {loading ? (
-        <p className="muted-text">Loading your readings...</p>
+        <div className="reading-skeletons" aria-label="Loading readings" role="status">
+          <span className="skeleton skeleton-heading" />
+          {Array.from({ length: 4 }, (_, index) => (
+            <div className="skeleton-row" key={index}>
+              <span className="skeleton skeleton-cell" />
+              <span className="skeleton skeleton-cell" />
+              <span className="skeleton skeleton-cell" />
+              <span className="skeleton skeleton-action" />
+            </div>
+          ))}
+          <span className="sr-only">Loading your readings...</span>
+        </div>
       ) : readings.length === 0 ? (
         <div className="empty-state">
           <p className="empty-state-title">

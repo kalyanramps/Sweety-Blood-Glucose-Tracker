@@ -151,7 +151,7 @@ export default function RegisterPage() {
 
   return (
     <main className="auth-container auth-container-wide">
-      <section className="card">
+      <section className="card auth-card">
         <h1>Create your Sweety account</h1>
         <p className="muted-text">
           Set up your profile to log and review your daily glucose levels.
