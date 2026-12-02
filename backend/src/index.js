@@ -21,6 +21,7 @@ app.use(
   })
 );
 
+
 // Parse incoming JSON request bodies
 app.use(express.json());
 
@@ -33,15 +34,18 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+
 // Authentication, readings & reports routes
 app.use('/api/auth', authRoutes);
 app.use('/api/readings', readingsRoutes);
 app.use('/api/reports', reportsRoutes);
 
+
 // Fallback for unknown routes
 app.use((req, res) => {
   res.status(404).json({ error: 'Route not found' });
 });
+
 
 // Global error handler
 app.use((err, req, res, next) => {
