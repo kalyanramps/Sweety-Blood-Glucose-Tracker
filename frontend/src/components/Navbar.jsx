@@ -14,7 +14,7 @@ export default function Navbar() {
     <header className="navbar">
       <div className="navbar-inner">
         <Link to={user ? '/dashboard' : '/login'} className="brand">
-          SWEETY
+          🩸SWEETY
         </Link>
 
         <nav className="nav-links">
