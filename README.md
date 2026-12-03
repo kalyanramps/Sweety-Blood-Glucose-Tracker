@@ -679,118 +679,119 @@ Invoke-RestMethod http://localhost:5000/api/health
 - [ ] Verify backend health endpoint.
 
 Only mark manual checks as complete after testing them.
-
 ## 14. Application Screenshots
 
-<<<<<<< HEAD
-The following screenshots show the application in both **Light Theme** and **Dark Theme**. All 40 screenshots are included in the repository under the `Screenshots/` directory. The original screenshot filenames have been preserved.
+The following screenshots demonstrate Sweety's application interface and functionality in both Light and Dark themes. All 40 screenshots are included in the repository under the `screenshots/` directory.
 
-### Authentication
+### 14.1 Authentication
 
-| Screen / Scenario | Light Theme | Dark Theme |
-|---|---|---|
-| **Registration** | ![Registration – Light Theme](Screenshots/Register_Light_Theme.png) | ![Registration – Dark Theme](Screenshots/Register_Dark_Theme.png) |
-| **Login** | ![Login – Light Theme](Screenshots/Log_In_Light_Theme.png) | ![Login – Dark Theme](Screenshots/Log_In_Dark_Theme.png) |
+**Registration**
 
-### Dashboard
+| Light Theme | Dark Theme |
+|---|---|
+| ![Registration - Light Theme](screenshots/Register_Light_Theme.png) | ![Registration - Dark Theme](screenshots/Register_Dark_Theme.png) |
 
-| Screen / Scenario | Light Theme | Dark Theme |
-|---|---|---|
-| **Dashboard – View 1** | ![Dashboard – View 1 – Light Theme](Screenshots/Dashboard_1_Light_Theme.png) | ![Dashboard – View 1 – Dark Theme](Screenshots/Dashboard_1_Dark_Theme.png) |
-| **Dashboard – View 2** | ![Dashboard – View 2 – Light Theme](Screenshots/Dashboard_2_Light_Theme.png) | ![Dashboard – View 2 – Dark Theme](Screenshots/Dashboard_2_Dark_Theme.png) |
+**Login**
 
-### Glucose Reading CRUD Operations
+| Light Theme | Dark Theme |
+|---|---|
+| ![Login - Light Theme](screenshots/Log_In_Light_Theme.png) | ![Login - Dark Theme](screenshots/Log_In_Dark_Theme.png) |
 
-| Screen / Scenario | Light Theme | Dark Theme |
-|---|---|---|
-| **Add reading** | ![Add reading – Light Theme](Screenshots/CRUD_Ops_Add_Reading_Light_Theme.png) | ![Add reading – Dark Theme](Screenshots/CRUD_Ops_Add_Reading_Dark_Theme.png) |
-| **Update reading – View 1** | ![Update reading – View 1 – Light Theme](Screenshots/CRUD_Ops_Updating_Reading1_Light_Theme.png) | ![Update reading – View 1 – Dark Theme](Screenshots/CRUD_Ops_Updating_Reading1_Dark_Theme.png) |
-| **Update reading – View 2** | ![Update reading – View 2 – Light Theme](Screenshots/CRUD_Ops_Updating_Reading2_Light_Theme.png) | ![Update reading – View 2 – Dark Theme](Screenshots/CRUD_Ops_Updating_Reading2_Dark_Theme.png) |
-| **Delete reading – View 1** | ![Delete reading – View 1 – Light Theme](Screenshots/CRUD_Ops_Deleting_Reading1_Light_Theme.png) | ![Delete reading – View 1 – Dark Theme](Screenshots/CRUD_Ops_Deleting_Reading1_Dark_Theme.png) |
-| **Delete reading – View 2** | ![Delete reading – View 2 – Light Theme](Screenshots/CRUD_Ops_Deleting_Reading2_Light_Theme.png) | ![Delete reading – View 2 – Dark Theme](Screenshots/CRUD_Ops_Deleting_Reading2_Dark_Theme.png) |
+### 14.2 Dashboard
 
-### CRUD Validation and Test Scenarios
+**Dashboard – View 1**
 
-| Screen / Scenario | Light Theme | Dark Theme |
-|---|---|---|
-| **CRUD Test 1** | ![CRUD Test 1 – Light Theme](Screenshots/CRUD_Test_1_Light_Theme.png) | ![CRUD Test 1 – Dark Theme](Screenshots/CRUD_Test_1_Dark_Theme.png) |
-| **CRUD Test 2** | ![CRUD Test 2 – Light Theme](Screenshots/CRUD_Test_2_Light_Theme.png) | ![CRUD Test 2 – Dark Theme](Screenshots/CRUD_Test_2_Dark_Theme.png) |
-| **CRUD Test 3** | ![CRUD Test 3 – Light Theme](Screenshots/CRUD_Test_3_Light_Theme.png) | ![CRUD Test 3 – Dark Theme](Screenshots/CRUD_Test_3_Dark_Theme.png) |
-| **CRUD Test 4** | ![CRUD Test 4 – Light Theme](Screenshots/CRUD_Test_4_Light_Theme.png) | ![CRUD Test 4 – Dark Theme](Screenshots/CRUD_Test_4_Dark_Theme.png) |
-| **CRUD Test 5** | ![CRUD Test 5 – Light Theme](Screenshots/CRUD_Test_5_Light_Theme.png) | ![CRUD Test 5 – Dark Theme](Screenshots/CRUD_Test_5_Dark_Theme.png) |
+| Light Theme | Dark Theme |
+|---|---|
+| ![Dashboard 1 - Light Theme](screenshots/Dashboard_1_Light_Theme.png) | ![Dashboard 1 - Dark Theme](screenshots/Dashboard_1_Dark_Theme.png) |
 
-### Reports and Analytics
+**Dashboard – View 2**
 
-| Screen / Scenario | Light Theme | Dark Theme |
-|---|---|---|
-| **Daily report** | ![Daily report – Light Theme](Screenshots/Reports_Daily_Light_Theme.png) | ![Daily report – Dark Theme](Screenshots/Reports_Daily_Dark_Theme.png) |
-| **Month-to-date report – View 1** | ![Month-to-date report – View 1 – Light Theme](Screenshots/Reports_MonthToDate1_Light_Theme.png) | ![Month-to-date report – View 1 – Dark Theme](Screenshots/Reports_MonthToDate1_Dark_Theme.png) |
-| **Month-to-date report – View 2** | ![Month-to-date report – View 2 – Light Theme](Screenshots/Reports_MonthToDate2_Light_Theme.png) | ![Month-to-date report – View 2 – Dark Theme](Screenshots/Reports_MonthToDate2_Dark_Theme.png) |
-| **Previous-month report** | ![Previous-month report – Light Theme](Screenshots/Reports_Previous_Month_Light_Theme.png) | ![Previous-month report – Dark Theme](Screenshots/Reports_Previous_Month_Dark_Theme.png) |
+| Light Theme | Dark Theme |
+|---|---|
+| ![Dashboard 2 - Light Theme](screenshots/Dashboard_2_Light_Theme.png) | ![Dashboard 2 - Dark Theme](screenshots/Dashboard_2_Dark_Theme.png) |
 
-### Other Application Screens
+### 14.3 Glucose Reading CRUD Operations
 
-| Screen / Scenario | Light Theme | Dark Theme |
-|---|---|---|
-| **Pagination** | ![Pagination – Light Theme](Screenshots/Pagination_Light_Theme.png) | ![Pagination – Dark Theme](Screenshots/Pagination_Dark_Theme.png) |
-| **Profile** | ![Profile – Light Theme](Screenshots/Profile_Light_Theme.png) | ![Profile – Dark Theme](Screenshots/Profile_Dark_Theme.png) |
+**Add Reading**
 
-Screenshot directory:
+| Light Theme | Dark Theme |
+|---|---|
+| ![Add Reading - Light Theme](screenshots/CRUD_Ops_Add_Reading_Light_Theme.png) | ![Add Reading - Dark Theme](screenshots/CRUD_Ops_Add_Reading_Dark_Theme.png) |
 
-```text
-Screenshots/
-├── Register_Light_Theme.png / Register_Dark_Theme.png
-├── Log_In_Light_Theme.png / Log_In_Dark_Theme.png
-├── Dashboard_1_Light_Theme.png / Dashboard_1_Dark_Theme.png
-├── Dashboard_2_Light_Theme.png / Dashboard_2_Dark_Theme.png
-├── CRUD_Ops_*.png
-├── CRUD_Test_*.png
-├── Reports_*.png
-├── Pagination_*.png
-└── Profile_*.png
-```
-=======
-The following screenshots demonstrate the application's user interface and core functionality.
+**Update Reading – View 1**
 
-Add actual screenshots to the repository under the `screenshots/` directory.
+| Light Theme | Dark Theme |
+|---|---|
+| ![Update Reading 1 - Light Theme](screenshots/CRUD_Ops_Updating_Reading1_Light_Theme.png) | ![Update Reading 1 - Dark Theme](screenshots/CRUD_Ops_Updating_Reading1_Dark_Theme.png) |
 
-### Registration Page
+**Update Reading – View 2**
 
-![Registration Page](screenshots/register.png)
+| Light Theme | Dark Theme |
+|---|---|
+| ![Update Reading 2 - Light Theme](screenshots/CRUD_Ops_Updating_Reading2_Light_Theme.png) | ![Update Reading 2 - Dark Theme](screenshots/CRUD_Ops_Updating_Reading2_Dark_Theme.png) |
 
-### Login Page
+**Delete Reading – View 1**
 
-![Login Page](screenshots/login.png)
+| Light Theme | Dark Theme |
+|---|---|
+| ![Delete Reading 1 - Light Theme](screenshots/CRUD_Ops_Deleting_Reading1_Light_Theme.png) | ![Delete Reading 1 - Dark Theme](screenshots/CRUD_Ops_Deleting_Reading1_Dark_Theme.png) |
 
-### Dashboard
+**Delete Reading – View 2**
 
-![Dashboard](screenshots/dashboard.png)
->>>>>>> 80a5ec91febf195fb1dc996bc0459022cb9091b7
+| Light Theme | Dark Theme |
+|---|---|
+| ![Delete Reading 2 - Light Theme](screenshots/CRUD_Ops_Deleting_Reading2_Light_Theme.png) | ![Delete Reading 2 - Dark Theme](screenshots/CRUD_Ops_Deleting_Reading2_Dark_Theme.png) |
 
-### Add Glucose Reading
+### 14.4 CRUD Validation and Test Scenarios
 
-![Add Glucose Reading](screenshots/add-reading.png)
+| Light Theme | Dark Theme |
+|---|---|
+| ![CRUD Test 1 - Light Theme](screenshots/CRUD_Test_1_Light_Theme.png) | ![CRUD Test 1 - Dark Theme](screenshots/CRUD_Test_1_Dark_Theme.png) |
+| ![CRUD Test 2 - Light Theme](screenshots/CRUD_Test_2_Light_Theme.png) | ![CRUD Test 2 - Dark Theme](screenshots/CRUD_Test_2_Dark_Theme.png) |
+| ![CRUD Test 3 - Light Theme](screenshots/CRUD_Test_3_Light_Theme.png) | ![CRUD Test 3 - Dark Theme](screenshots/CRUD_Test_3_Dark_Theme.png) |
+| ![CRUD Test 4 - Light Theme](screenshots/CRUD_Test_4_Light_Theme.png) | ![CRUD Test 4 - Dark Theme](screenshots/CRUD_Test_4_Dark_Theme.png) |
+| ![CRUD Test 5 - Light Theme](screenshots/CRUD_Test_5_Light_Theme.png) | ![CRUD Test 5 - Dark Theme](screenshots/CRUD_Test_5_Dark_Theme.png) |
 
-### Reading History
+### 14.5 Reports and Analytics
 
-![Reading History](screenshots/reading-history.png)
+**Daily Report**
 
-### Daily Report
+| Light Theme | Dark Theme |
+|---|---|
+| ![Daily Report - Light Theme](screenshots/Reports_Daily_Light_Theme.png) | ![Daily Report - Dark Theme](screenshots/Reports_Daily_Dark_Theme.png) |
 
-![Daily Report](screenshots/daily-report.png)
+**Month-to-Date Report – View 1**
 
-### Month-to-Date Report and Trend Chart
+| Light Theme | Dark Theme |
+|---|---|
+| ![Month to Date 1 - Light Theme](screenshots/Reports_MonthToDate1_Light_Theme.png) | ![Month to Date 1 - Dark Theme](screenshots/Reports_MonthToDate1_Dark_Theme.png) |
 
-![Monthly Report](screenshots/monthly-report.png)
+**Month-to-Date Report – View 2**
 
-### Previous-Month Report
+| Light Theme | Dark Theme |
+|---|---|
+| ![Month to Date 2 - Light Theme](screenshots/Reports_MonthToDate2_Light_Theme.png) | ![Month to Date 2 - Dark Theme](screenshots/Reports_MonthToDate2_Dark_Theme.png) |
 
-![Previous Month Report](screenshots/previous-month-report.png)
+**Previous-Month Report**
 
-### User Profile
+| Light Theme | Dark Theme |
+|---|---|
+| ![Previous Month - Light Theme](screenshots/Reports_Previous_Month_Light_Theme.png) | ![Previous Month - Dark Theme](screenshots/Reports_Previous_Month_Dark_Theme.png) |
 
-![User Profile](screenshots/profile.png)
+### 14.6 Other Application Screens
 
+**Pagination**
+
+| Light Theme | Dark Theme |
+|---|---|
+| ![Pagination - Light Theme](screenshots/Pagination_Light_Theme.png) | ![Pagination - Dark Theme](screenshots/Pagination_Dark_Theme.png) |
+
+**Profile**
+
+| Light Theme | Dark Theme |
+|---|---|
+| ![Profile - Light Theme](screenshots/Profile_Light_Theme.png) | ![Profile - Dark Theme](screenshots/Profile_Dark_Theme.png) |
 ## 15. Application Demo
 
 A short screen recording (approximately 2–3 minutes) can demonstrate the application's primary workflows.
@@ -878,3 +879,5 @@ https://github.com/kalyanramps/Sweety-Blood-Glucose-Tracker
 ⭐ Thank you for reviewing Sweety – Blood Glucose Tracker!
 
 **Built with React, Node.js, Express.js, and PostgreSQL.**
+
+
