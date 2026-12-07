@@ -46,3 +46,7 @@ COPY db ./db
 EXPOSE 5000
 
 CMD ["npm", "start"]
+
+
+
+
