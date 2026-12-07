@@ -879,5 +879,3 @@ https://github.com/kalyanramps/Sweety-Blood-Glucose-Tracker
 ⭐ Thank you for reviewing Sweety – Blood Glucose Tracker!
 
 **Built with React, Node.js, Express.js, and PostgreSQL.**
-
-
